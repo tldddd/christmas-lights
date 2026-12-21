@@ -1,26 +1,33 @@
-# christmas-lights
+# Christmas lights
 
-## Parts of the software
+Open `http://raspberrypi.local:5000/` on the same network as the Pi.
+The old `/static/index.html` bookmark works too. The phone checks about
+once a second for the last signal sent to each relay. A quick flash can
+happen between checks. The Pi has no sensor to tell if a bulb lit up.
 
-1. Web interface
-2. Web API
-3. Driver
-4. Hardware API
+## Follow the All Off button
 
-Hardware API functions:
+Try a prediction first. One By One uses six lights. If it's playing and
+you tap **All Off**, how many lights get an off signal?
 
-- Turn on a
+1. In `static/index.html`, find **All Off**. A tap sends a POST message to
+   `/api/all-off`.
+2. Find that address in `server.py`. The function below it calls
+   `app.all_off()`. The parentheses tell Python to run the function.
+3. Open `app.py` and find `def all_off`. First it stops the pattern.
+   Then `for light in self.lights` visits all eight lights, one at a time.
+4. In `lights.py`, follow `off` to `set_light`. The Pi sends LOW to the
+   pin and remembers `False` for the phone.
 
-Need codes for each thing
+**Try a second prediction.** What could happen if we let the pattern
+keep playing while we turned off the lights? Look at the loop in
+`run_sequence` and follow it to the next row.
 
-- Candy canes CC
-- Christmas trees CT
-- Waving santa WS
-- Snowman SM
-- Icicles IC
-- Sleigh SL
-- Motorbike santa MS
-- Ho Ho lights HH
+## Try it without switching any real lights
+
+With Flask installed, run `python3 -m unittest -v test_server` in this
+folder. The tests use a pretend Pi. Look for `test_all_off` in
+`test_server.py` to see how Python checks the signals on all eight pins.
 
 ## Start automatically on Raspberry Pi OS
 
@@ -55,7 +62,7 @@ If the import check fails, use the working Python interpreter's absolute
 path in the service before copying it. Lingering starts the user service
 at boot without a desktop login. After the next reboot check
 `journalctl --user -u christmas-lights -b -n 30`.
-Open `http://raspberrypi.local:5000/static/index.html` using the Pi's actual
+Open `http://raspberrypi.local:5000/` using the Pi's actual
 hostname or IP. Playback works offline. Loading the page needs internet.
 
 The service starts One By One on every restart. To override it, put the

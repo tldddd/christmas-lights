@@ -1,126 +1,151 @@
 import os
-import time
-import multiprocessing
-from multiprocessing import Process
-
 from pathlib import Path
+from threading import Event, Lock, Thread
 
-from lights import Light, load_lights, on, off, setup_pins, setup_gpio
-from sequences import Sequence, load_sequences
 from games import inorout
+from lights import load_lights, off, on, setup_gpio, setup_pins
+from sequences import Sequence, load_sequences
 
 
 class App:
-    def __init__(self) -> None:
-        # Problem is, I want to be playing a sequence.
-        # How to kill it at any point?
-        # Create an app, pass it to the
+    def __init__(self):
+        # Python runs this once when we make our controller.
+        # First tell the Pi which pins to use. Then read the CSV files.
         setup_gpio()
         self.lights = load_lights()
         setup_pins(self.lights)
         self.sequences = load_sequences(self.lights)
 
-        self.current_sequence_process: Process = None
+        # A thread lets Python work on two jobs at once. The phone can
+        # ask questions while a helper plays a pattern in the background.
+        # Both jobs use the SAME eight Light objects.
+        self.player = None
+        self.stop_signal = Event()
+
+        # A lock lets one job take a turn. "with" gives the lock back
+        # automatically, even when we return from inside the block.
+        self.command_lock = Lock()  # Two phones might tap buttons at once.
+        self.lights_lock = Lock()   # Read a whole row after it has finished.
 
     def start_configured_sequence(self):
+        # A name in startup.txt wins over the name in the Pi's service.
+        # An empty file means we want to choose a pattern ourselves.
         config = Path(__file__).with_name("startup.txt")
         if config.exists():
             name = config.read_text(encoding="utf-8").strip()
         else:
             name = os.environ.get("STARTUP_SEQUENCE", "")
+
         if not name:
             return
+
         for seq in self.sequences:
             if seq.name == name and seq.rows:
                 return self.start_seq_direct(seq)
         print(f"Startup sequence {name!r} missing or empty. Manual control available.")
 
-    def get_lights(self) -> list[Light]:
-        return self.lights
+    def get_lights(self):
+        # Take a snapshot, like a photo of the eight switches.
+        # Copy the details so the next row can't change our answer.
+        with self.lights_lock:
+            snapshot = []
+            for light in self.lights:
+                snapshot.append(vars(light).copy())
+            return snapshot
 
-    def get_sequences(self) -> list[Sequence]:
-        # sequence_names = [s.name for s in self.sequences]
+    def get_sequences(self):
         return self.sequences
 
-    def set_light(self, id: int, state: bool) -> Light:
-        # Stop any current seq
-        self.stop_current_seq()
+    def set_light(self, light_id, state):
+        # Find the right light before stopping the show. A wrong number
+        # should leave the show running.
+        chosen = None
+        for light in self.lights:
+            if light.id == light_id:
+                chosen = light
+                break
 
-        matching_lights = [l for l in self.lights if l.id == id]
-        light = matching_lights[0]
+        if chosen is None:
+            return None
 
-        if state == True:
-            on(light)
+        with self.command_lock:
+            self.stop_current_seq()
+            with self.lights_lock:
+                if state:
+                    on(chosen)
+                else:
+                    off(chosen)
+                return vars(chosen).copy()
 
-        if state == False:
-            off(light)
+    def all_off(self):
+        # Stop the player FIRST. Otherwise its next row could turn a
+        # light back on just after we switched it off!
+        with self.command_lock:
+            self.stop_current_seq()
+            with self.lights_lock:
+                # Visit every relay, even ones missing from the CSV files.
+                for light in self.lights:
+                    off(light)
 
-        return light
-    
-    def game_inorout(self) -> Sequence:
-        # Only certain lights are used
-        print("Start game In Or Out")
-        codes = ["cc", "ws", "hh", "li", "sm"]
-        lights_in_play = [l for l in self.lights if l.seq_code in codes]
-        print(f"Got {len(lights_in_play)} lights in play")
-        
-        game_seq = inorout(lights_in_play, 50)
-        
-        print("Sequence made, starting game...")
-        return self.start_seq_direct(game_seq)
+    def game_inorout(self):
+        # The game chooses from just these five decorations.
+        lights_in_play = []
+        for light in self.lights:
+            if light.seq_code in ["cc", "ws", "hh", "li", "sm"]:
+                lights_in_play.append(light)
 
-    def start_seq(self, name: str) -> Sequence:
-        matching_seq = [l for l in self.sequences if l.name == name]
-        seq = matching_seq[0]
-        
-        return self.start_seq_direct(seq)
-        
-        
-    def start_seq_direct(self, seq: Sequence) -> Sequence:
-        self.stop_current_seq()
+        # The game makes its own rows. We can play them just like a CSV.
+        game = inorout(lights_in_play, 50)
+        return self.start_seq_direct(game)
 
-        arg = [seq]
+    def start_seq(self, name):
+        # Look for the file name that matches the button on the phone.
+        for seq in self.sequences:
+            if seq.name == name:
+                return self.start_seq_direct(seq)
+        return None
 
-        proc = multiprocessing.Process(target=self.run_sequence, args=arg)
-        self.current_sequence_process = proc
-        proc.start()
+    def start_seq_direct(self, seq: Sequence):
+        # Without rows our loop would spin forever with nothing to do.
+        if not seq.rows:
+            return None
 
-        print(f"Started sequence {seq.name}")
-        return seq
+        with self.command_lock:
+            self.stop_current_seq()
+            self.stop_signal.clear()
+
+            # target is the job. args holds the things we give to the job.
+            # daemon=True means the player cannot keep the server alive.
+            self.player = Thread(target=self.run_sequence, args=(seq,), daemon=True)
+            self.player.start()
+            return seq
 
     def run_sequence(self, seq: Sequence):
-        # run the sequence forever
-        row_index = 0
+        # Imagine reading a sheet of music. Play one row at a time.
+        # At the bottom of the page, start again at the top.
+        while not self.stop_signal.is_set():
+            for row in seq.rows:
+                with self.lights_lock:
+                    for step in row.values:
+                        # step.state is what the file asks for.
+                        # step.light.state is what we last told the Pi to do.
+                        if step.state == step.light.state:
+                            continue
+                        if step.state:
+                            on(step.light)
+                        else:
+                            off(step.light)
 
-        while True:
-            row = seq.rows[row_index]
-
-            print(f"Doing row {row_index}")
-
-            # Set all the lights.
-            for v in row.values:
-                # Don't change if already that state.
-                if v.state == v.light.state:
-                    continue
-                if v.state == True:
-                    on(v.light)
-
-                if v.state == False:
-                    off(v.light)
-
-            # Then stop
-            wait = row.time
-            time.sleep(wait)
-
-            row_index = row_index + 1
-
-            # Restart if we've reached the end.
-            if row_index == len(seq.rows):
-                row_index = 0
+                # Let go of the lights lock before waiting so the phone
+                # can read the lights during a long pause. wait() wakes
+                # up early and returns True if someone presses Stop.
+                if self.stop_signal.wait(row.time):
+                    return
 
     def stop_current_seq(self):
-        if self.current_sequence_process is None:
-            return
-
-        print("Stopping current sequence.")
-        self.current_sequence_process.terminate()
+        # The caller holds the command lock. The player only needs the
+        # lights lock, so it can still finish its row while we wait here.
+        if self.player is not None:
+            self.stop_signal.set()  # Ask the player to stop.
+            self.player.join()      # Wait until it really has stopped.
+            self.player = None

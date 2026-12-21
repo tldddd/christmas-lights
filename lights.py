@@ -10,9 +10,10 @@ class Light:
         self.seq_code: str = seq_code
 
 
-# Pin map
+# A list keeps the buttons in relay order, 1 to 8.
+# Each line gives the name, relay number, physical pin and CSV code.
 def load_lights() -> list[Light]:
-    lights: list[Light] = {
+    lights = [
         Light("Candy Canes", 1, 7, "cc"),
         Light("Motorbike Santa", 2, 11, "ms"),
         Light("Waving Santa saying (ho ho ho!!!!!!!)", 3, 12, "ws"),
@@ -21,7 +22,7 @@ def load_lights() -> list[Light]:
         Light("FAT ( MADE BY IZZY) santa", 6, 16, "fs"),
         Light("Snowman", 7, 18, "sm"),
         Light(" Big fat OLLY gingerbread man", 8, 22, "gm"),
-    }
+    ]
 
     return lights
 
@@ -44,9 +45,10 @@ def off(light: Light):
 
 def set_light(light: Light, state: bool):
     gpio_value = GPIO.LOW
-    if state == True:
+    if state:
         gpio_value = GPIO.HIGH
 
+    # Send the signal first. Then remember it for the phone and player.
     GPIO.output(light.pin, gpio_value)
     light.state = state
 

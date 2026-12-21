@@ -1,75 +1,101 @@
-<script type="importmap">
-  {
-    "imports": {
-      "vue": "https://unpkg.com/vue@3/dist/vue.esm-browser.js",
-      "axios": "https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"
-    }
-  }
-</script>
-
-<div id="app">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Christmas Lights</title>
+  <style>
+    body { font-family: sans-serif; margin: 1rem; }
+    ul { padding: 0; list-style: none; }
+    li { margin: 0.5rem 0; }
+    button { min-height: 44px; padding: 0 0.8rem; font-size: 1rem; }
+    [v-cloak] { display: none; }
+  </style>
+</head>
+<body>
+<div id="app" v-cloak>
   <h1>30 Merton Crescent Christmas Lights!</h1>
+  <button @click="send('/api/all-off')">All Off</button>
+  <p role="alert" v-if="commandError">{{ commandError }}</p>
+
   <h2>Lights</h2>
+  <p v-if="!connected">Waiting for the Pi. Light states are unknown.</p>
   <ul>
+    <!-- Vue makes one row of buttons for each light the Pi sends us. -->
     <li v-for="light in lights" :key="light.id">
-      <button @click="on(light)">On</button>
-      <button @click="off(light)">Off</button>
+      <button @click="setLight(light, true)">On</button>
+      <button @click="setLight(light, false)">Off</button>
+      <strong v-if="connected">{{ light.state ? 'On' : 'Off' }}</strong>
       {{ light.name }}
     </li>
   </ul>
 
   <h2>Sequences</h2>
   <ul>
-    <li v-for="sequence in sequences">
-      <button @click="start(sequence)">Start</button>
+    <li v-for="sequence in sequences" :key="sequence.name">
+      <button @click="send('/static/sequences', { name: sequence.name })">Start</button>
       {{ sequence.name }}
     </li>
   </ul>
-  
+
   <h2>Games</h2>
-  <button @click="start_inorout()">Start</button>
+  <button @click="send('/static/inorout')">Start</button>
   In or out
 </div>
 
-<script type="module">
-  import { createApp } from "https://unpkg.com/vue@3/dist/vue.esm-browser.js"
-  import "https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"
+<!-- Vue draws the buttons. Axios sends messages to the Pi. -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+  axios.defaults.timeout = 5000
 
-  createApp({
+  Vue.createApp({
     data() {
       return {
-        message: 'Hello Vue!',
-        url: "http://127.0.0.1:5000",
-        lights: null,
-        sequences: null
+        lights: [],
+        sequences: null,
+        connected: false,
+        commandError: ''
       }
     },
     methods: {
-      async on(light) {
-        console.log("On")
-        axios.post(`lights`, { id: light.id, state: true })
+      setLight(light, state) {
+        // A leading slash makes the address work from either bookmark.
+        this.send('/static/lights', { id: light.id, state: state })
       },
-      async off(light) {
-        console.log("Off")
-        axios.post(`lights`, { id: light.id, state: false })
+      async send(address, details) {
+        try {
+          await axios.post(address, details)
+          this.commandError = ''
+        } catch {
+          this.commandError = 'Could not confirm that command. Check the lights and try again.'
+        }
       },
-      async start(seq) {
-        console.log("Start")
-        axios.post(`sequences`, { name: seq.name })
-      },
-      async start_inorout() {
-          axios.post(`inorout`)
+      async refresh() {
+        try {
+          // A pattern or another phone might have changed the lights.
+          const reply = await axios.get('/static/lights')
+          this.lights = reply.data
+          this.connected = true
+
+          // Only fetch the pattern list once. The old All Off CSV covers
+          // six lights, so we use the eight-light button above instead.
+          if (this.sequences === null) {
+            const patterns = await axios.get('/static/sequences')
+            this.sequences = patterns.data.filter(pattern => pattern.name !== 'All Off')
+          }
+        } catch {
+          this.connected = false
+        }
+
+        // Wait until the last reply arrives before starting another timer.
+        setTimeout(this.refresh, 1000)
       }
     },
-    async mounted() {
-      console.log("Start")
-
-      const light_response = await axios.get(`lights`)
-      this.lights = light_response.data
-
-      const seq_res = await axios.get(`sequences`)
-      this.sequences = seq_res.data
-      console.log("End")
+    mounted() {
+      this.refresh()
     }
   }).mount('#app')
 </script>
+</body>
+</html>
