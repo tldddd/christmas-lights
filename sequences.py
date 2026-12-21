@@ -22,7 +22,7 @@ class SequenceValue:
 
 
 def load_sequences(lights: list[Light]) -> list[Sequence]:
-    folder_path = Path("/home/pi/christmas-lights/sequences")#.absolute()
+    folder_path = Path(__file__).resolve().parent / "sequences"
     sequence_files = list(folder_path.glob("*.csv"))
     
     print(f"{len(sequence_files)} number of seq found.")

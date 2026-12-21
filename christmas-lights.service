@@ -1,0 +1,12 @@
+[Unit]
+Description=Christmas lights relay controller
+
+[Service]
+WorkingDirectory=%h/christmas-lights
+Environment="STARTUP_SEQUENCE=One By One"
+ExecStart=/usr/bin/python3 -u server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

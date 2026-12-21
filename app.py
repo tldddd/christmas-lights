@@ -1,3 +1,4 @@
+import os
 import time
 import multiprocessing
 from multiprocessing import Process
@@ -20,6 +21,19 @@ class App:
         self.sequences = load_sequences(self.lights)
 
         self.current_sequence_process: Process = None
+
+    def start_configured_sequence(self):
+        config = Path(__file__).with_name("startup.txt")
+        if config.exists():
+            name = config.read_text(encoding="utf-8").strip()
+        else:
+            name = os.environ.get("STARTUP_SEQUENCE", "")
+        if not name:
+            return
+        for seq in self.sequences:
+            if seq.name == name and seq.rows:
+                return self.start_seq_direct(seq)
+        print(f"Startup sequence {name!r} missing or empty. Manual control available.")
 
     def get_lights(self) -> list[Light]:
         return self.lights

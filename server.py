@@ -57,4 +57,5 @@ def get_json(obj):
 
 
 if __name__ == "__main__":
+    app.start_configured_sequence()
     api.run(host="0.0.0.0", port=5000)
