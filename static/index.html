@@ -81,6 +81,36 @@
         <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
       </span>
     </button>
+
+    <section class="panel standing" ref="scoreboard">
+      <button class="game start" :class="{active: standing}"
+              :aria-label="playLabel('Last Light Standing')"
+              @click="startStanding">
+        <svg class="gift" aria-hidden="true"><use href="/static/decorations.svg#trophy"/></svg>
+        <span><b>{{ standing ? 'Playing' : 'Game' }}</b>Last Light Standing</span>
+        <span class="play">
+          <svg class="icon" aria-hidden="true">
+            <use :href="standing ? '/static/controls.svg#restart' : '/static/controls.svg#play'"/>
+          </svg>
+        </span>
+      </button>
+
+      <!-- Stay on this card to follow the round without scrolling back up. -->
+      <div v-if="standing && contenders" class="scores">
+        <div class="result" role="status">
+          <strong v-if="winner">{{ winner.name }} wins!</strong>
+          <strong v-else>{{ contenders.length }} lights left</strong>
+          <span>{{ winner ? 'All lights will come back on' : 'One goes out every 2 seconds' }}</span>
+        </div>
+        <ul class="players">
+          <li v-for="light in lights" :key="light.id"
+              :class="{out: !contenders.includes(light.id), won: winner === light}">
+            <svg aria-hidden="true"><use :href="'/static/decorations.svg#' + light.seq_code"/></svg>
+            {{ light.name }}
+          </li>
+        </ul>
+      </div>
+    </section>
   </div>
 </main>
 
@@ -96,6 +126,8 @@
         lights: [],
         sequences: null,
         playing: null,
+        contenders: null,
+        showScores: false,
         connected: false,
         commandError: '',
         // The order here is the order of the buttons on the page.
@@ -110,11 +142,25 @@
       }
     },
     computed: {
+      standing() {
+        return this.playing === 'Last Light Standing'
+      },
+      winner() {
+        if (this.contenders && this.contenders.length === 1) {
+          return this.lights.find(light => light.id === this.contenders[0])
+        }
+        return null
+      },
       onCount() {
         return this.lights.filter(light => light.state).length
       }
     },
     methods: {
+      startStanding() {
+        // Only scroll on the phone that started the game.
+        this.showScores = true
+        this.send('/api/last-light-standing')
+      },
       playLabel(name) {
         if (this.playing === name) return 'Playing ' + name + '. Restart'
         return 'Start ' + name
@@ -129,6 +175,7 @@
           // Check straight away so the buttons respond quickly.
           this.refresh()
         } catch {
+          this.showScores = false
           this.commandError = 'Could not confirm that command. Check the lights and try again.'
         }
       },
@@ -154,15 +201,24 @@
           const reply = await axios.get('/api/status')
           this.lights = reply.data.lights
           this.playing = reply.data.playing
+          this.contenders = reply.data.contenders
+          if (this.showScores && this.standing && this.contenders) {
+            this.showScores = false
+            await this.$nextTick()
+            this.$refs.scoreboard.scrollIntoView({ block: 'nearest' })
+          }
           this.connected = true
           if (this.sequences === null) await this.loadPatterns()
         } catch {
           this.connected = false
           this.playing = null
+          this.contenders = null
         }
         this.checking = false
         // A pattern or another phone might have changed the lights.
-        this.timer = setTimeout(this.refresh, this.checkAgain ? 0 : 1000)
+        // Check more often during the short game to catch the flashes.
+        const delay = this.standing ? 200 : 1000
+        this.timer = setTimeout(this.refresh, this.checkAgain ? 0 : delay)
         this.checkAgain = false
       }
     },

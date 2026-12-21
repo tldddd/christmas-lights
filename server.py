@@ -77,6 +77,14 @@ def start_inorout():
     return jsonify(get_json(game))
 
 
+@api.route("/api/last-light-standing", methods=["POST"])
+def start_last_light_standing():
+    # Keep the upcoming rows a surprise. Phones get just the current
+    # players from /api/status as each light goes out.
+    app.game_last_light_standing()
+    return jsonify(ok=True)
+
+
 def get_json(obj):
     # A sequence contains rows, and each row contains steps and lights.
     # vars gives Python a dictionary of each object's details to send.

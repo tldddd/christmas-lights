@@ -32,4 +32,7 @@
   <symbol id="steps" viewBox="0 0 24 24">
     <path d="M2 19h6v-7h7V5h7"/>
   </symbol>
+  <symbol id="restart" viewBox="0 0 24 24">
+    <path fill="none" stroke="currentColor" stroke-width="2.5" d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+  </symbol>
 </svg>

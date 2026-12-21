@@ -7,12 +7,14 @@ class Sequence:
     def __init__(self) -> None:
         self.name: str = ""  # This is the file name.
         self.rows: list[Row] = []
+        self.repeat = True  # Most patterns keep playing until someone stops them.
 
 
 class Row:
     def __init__(self) -> None:
         self.time: float = 0
         self.values: list[SequenceValue] = []
+        self.contenders = None  # Last Light Standing records who is still in.
 
 
 class SequenceValue:

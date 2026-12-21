@@ -5,6 +5,20 @@ The old `/static/index.html` bookmark works too. The phone checks about
 once a second for the last signal sent to each relay. A quick flash can
 happen between checks. The Pi has no sensor to tell if a bulb lit up.
 
+## Last Light Standing
+
+Pick a decoration to cheer for, then tap the trophy. All eight lights flash
+twice. Every two seconds a random light drops out. The scoreboard crosses
+out each eliminated decoration and names the winner on every connected phone.
+
+The winner flashes four times, stays on for five seconds, then all eight
+lights come back on. Tap the trophy to play again. A manual command, another
+game or the scheduled switch-off cancels the round and its final reset.
+
+**Try a prediction.** How many lights must drop out to leave one winner?
+Look at the `while` loop in `last_light_standing` in `games.py`. Why can't
+the same decoration drop out twice?
+
 ## Daily schedule
 
 The Pi uses its own local clock. Run `date` on the Pi to check the time.

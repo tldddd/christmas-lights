@@ -79,6 +79,69 @@ class LightTests(unittest.TestCase):
         self.assertTrue(all(step.state for step in game.rows[0].values))
         self.assertFalse(any(step.state for step in game.rows[1].values))
 
+    def test_last_light_standing(self):
+        # Record the relay numbers at each pause instead of waiting 23 seconds.
+        steps = []
+
+        def record(seconds):
+            lit = [light.id for light in app.lights if light.state]
+            steps.append((seconds, lit, app.contenders))
+            return len(steps) > 30  # Stop the test if the game loops by mistake.
+
+        with patch.object(app.stop_signal, "wait", side_effect=record):
+            reply = self.phone.post("/api/last-light-standing")
+            self.assertEqual(reply.get_json(), {"ok": True})
+            app.player.join(2)
+            self.assertFalse(app.player.is_alive())
+
+        everyone = list(range(1, 9))
+        self.assertEqual(steps[:4], [(0.5, everyone, everyone), (0.5, [], everyone)] * 2)
+
+        # Every two seconds exactly one light leaves. Nobody comes back.
+        self.assertEqual(len(steps), 21)
+        self.assertEqual(steps[4][1], everyone)
+        for index in range(4, 11):
+            seconds, lit, players = steps[index]
+            self.assertEqual(seconds, 2)
+            self.assertEqual(lit, players)
+            before = set(lit)
+            after = set(steps[index + 1][1])
+            self.assertTrue(after < before)
+            self.assertEqual(len(before) - len(after), 1)
+
+        winner = steps[11][1]
+        self.assertEqual(len(winner), 1)
+        # The scoreboard remembers the winner even while the bulb flashes off.
+        self.assertEqual(steps[11:19], [(0.25, winner, winner), (0.25, [], winner)] * 4)
+        self.assertEqual(steps[19], (5, winner, winner))
+        self.assertEqual(steps[20], (0, everyone, None))
+        self.assertIsNone(app.get_status()["playing"])
+        self.assertEqual(self.states(), [True] * 8)
+
+    def test_all_off_cancels_the_winners_reset(self):
+        # Skip to the five-second wait. The real stop signal can still wake it.
+        announced = Event()
+        wait = app.stop_signal.wait
+
+        def skip_to_winner(seconds):
+            if seconds == 5:
+                announced.set()
+                return wait(seconds)
+            return False
+
+        with patch.object(app.stop_signal, "wait", side_effect=skip_to_winner):
+            self.phone.post("/api/last-light-standing")
+            self.assertTrue(announced.wait(2))
+            other = api.test_client()
+            status = other.get("/api/status").get_json()
+            self.assertEqual(status["playing"], "Last Light Standing")
+            self.assertEqual(len(status["contenders"]), 1)
+            other.post("/api/all-off")
+
+        self.assertIsNone(app.player)
+        self.assertIsNone(app.get_status()["contenders"])
+        self.assertEqual(self.states(), [False] * 8)
+
     def test_all_off(self):
         # Turn all eight on before trying the All Off button.
         for number in range(1, 9):

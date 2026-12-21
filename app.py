@@ -4,7 +4,7 @@ from pathlib import Path
 from threading import Event, Lock, Thread
 from time import sleep
 
-from games import inorout
+from games import inorout, last_light_standing
 from lights import load_lights, off, on, setup_gpio, setup_pins
 from sequences import Sequence, load_sequences
 
@@ -29,6 +29,7 @@ class App:
         self.player = None
         self.stop_signal = Event()
         self.pattern_name = None
+        self.contenders = None
         self.evening = None  # We haven't looked at the clock yet.
 
         # A lock lets one job take a turn. "with" gives the lock back
@@ -98,10 +99,13 @@ class App:
         # Take a snapshot, like a photo of the eight switches.
         # Copy the details so the next row can't change our answer.
         with self.lights_lock:
-            snapshot = []
-            for light in self.lights:
-                snapshot.append(vars(light).copy())
-            return snapshot
+            return self.copy_lights()
+
+    def copy_lights(self):
+        snapshot = []
+        for light in self.lights:
+            snapshot.append(vars(light).copy())
+        return snapshot
 
     def get_status(self):
         # Two phones can watch the same show. Tell both of them its name.
@@ -110,7 +114,13 @@ class App:
             playing = None
             if self.player is not None and self.player.is_alive():
                 playing = self.pattern_name
-            return {"lights": self.get_lights(), "playing": playing}
+            # Take both readings from the same row, even during a fast flash.
+            with self.lights_lock:
+                return {
+                    "lights": self.copy_lights(),
+                    "playing": playing,
+                    "contenders": self.contenders,
+                }
 
     def get_sequences(self):
         return self.sequences
@@ -151,6 +161,10 @@ class App:
         game = inorout(self.lights, 50)
         return self.start_seq_direct(game)
 
+    def game_last_light_standing(self):
+        game = last_light_standing(self.lights)
+        return self.start_seq_direct(game)
+
     def start_seq(self, name):
         # Look for the file name that matches the button on the phone.
         for seq in self.sequences:
@@ -176,10 +190,11 @@ class App:
 
     def run_sequence(self, seq: Sequence):
         # Imagine reading a sheet of music. Play one row at a time.
-        # At the bottom of the page, start again at the top.
+        # At the bottom of the page, check whether we should repeat.
         while not self.stop_signal.is_set():
             for row in seq.rows:
                 with self.lights_lock:
+                    self.contenders = row.contenders
                     for step in row.values:
                         # step.state is what the file asks for.
                         # step.light.state is what we last told the Pi to do.
@@ -196,6 +211,11 @@ class App:
                 if self.stop_signal.wait(row.time):
                     return
 
+            # The last row of Last Light Standing has already reset the
+            # lights. Stop here so we don't start a second game.
+            if not seq.repeat:
+                return
+
     def stop_current_seq(self):
         # The caller holds the command lock. The player only needs the
         # lights lock, so it can still finish its row while we wait here.
@@ -203,3 +223,4 @@ class App:
             self.stop_signal.set()  # Ask the player to stop.
             self.player.join()      # Wait until it really has stopped.
             self.player = None
+            self.contenders = None

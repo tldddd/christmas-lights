@@ -1,8 +1,49 @@
 import random
-import csv
-from pathlib import Path
 from sequences import Sequence, Row, SequenceValue
 from lights import Light
+
+
+def last_light_standing(lights: list[Light]) -> Sequence:
+    game = Sequence()
+    game.name = "Last Light Standing"
+    game.repeat = False  # Play just once, then leave all eight lights on.
+
+    # Make a copy so removing players never changes the phone's list.
+    remaining = lights.copy()
+
+    # Flash twice to signal the start. Nobody is out yet!
+    for flash in range(2):
+        game.rows.append(standing_row(lights, remaining, 0.5))
+        game.rows.append(standing_row(lights, remaining, 0.5, dark=True))
+
+    # Show the players for two seconds, then take one name out of the hat.
+    # A name we take out can't be picked again.
+    while len(remaining) > 1:
+        game.rows.append(standing_row(lights, remaining, 2))
+        unlucky = random.choice(remaining)
+        remaining.remove(unlucky)
+
+    # Just one player left! Flash the winner four times, then keep it lit
+    # for five seconds so everyone can see who won.
+    for flash in range(4):
+        game.rows.append(standing_row(lights, remaining, 0.25))
+        game.rows.append(standing_row(lights, remaining, 0.25, dark=True))
+    game.rows.append(standing_row(lights, remaining, 5))
+    game.rows.append(set_all_row(lights, True, 0))
+    return game
+
+
+def standing_row(lights, remaining, seconds, dark=False):
+    # A light can be off for a flash and still be in the game. Save the
+    # players separately so the phone never loses sight of the winner.
+    row = set_all_row(lights, False, seconds)
+    row.contenders = []
+    for step in row.values:
+        if step.light in remaining:
+            row.contenders.append(step.light.id)
+            step.state = not dark
+    return row
+
 
 def inorout(lights: list[Light], round_count: int) -> Sequence:
     # Create
