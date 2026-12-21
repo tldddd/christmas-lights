@@ -341,3 +341,17 @@ li + li { border-top: 1px solid var(--line); }
   .scores { margin-inline: 8px; }
   .players { gap: 3px; }
 }
+
+/* The mallet opens a full phone screen for Whack-a-Light. */
+.whack {
+  text-decoration: none;
+  background: #ffeadf;
+  border-color: #f4d6ca;
+}
+.whack b { color: #a43828; }
+.whack .play { background: #bd3b30; }
+.whack .gift { flex: none; }
+@media (max-width: 950px) {
+  .whack { font-size: 21px; }
+  .whack .gift { width: 52px; }
+}

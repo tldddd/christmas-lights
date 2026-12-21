@@ -20,6 +20,7 @@ from app import App
 from games import set_all_row
 from sequences import Sequence
 from server import api, app
+from whack import WhackGame
 
 
 class LightTests(unittest.TestCase):
@@ -52,7 +53,7 @@ class LightTests(unittest.TestCase):
         lights = self.phone.get("/api/status").get_json()["lights"]
         names = [light["seq_code"] for light in lights]
         self.assertEqual(len(set(names)), 8)
-        for name in names + ["gift", "trophy"]:
+        for name in names + ["gift", "trophy", "mallet"]:
             with self.phone.get(f"/static/decorations/{name}.svg") as image:
                 self.assertEqual(image.status_code, 200, name)
                 self.assertEqual(image.mimetype, "image/svg+xml")
@@ -219,6 +220,107 @@ class LightTests(unittest.TestCase):
         self.phone.post("/api/all-off")
         self.assertFalse(game_player.is_alive())
         self.assertEqual(self.states(), [False] * 8)
+
+
+class WhackTests(unittest.TestCase):
+    def setUp(self):
+        self.phone = api.test_client()
+        self.addCleanup(app.all_off)
+
+    def test_game_page_and_two_packs(self):
+        with self.phone.get("/static/whack.html") as page:
+            self.assertEqual(page.status_code, 200)
+            self.assertIn(b"Whack-a-Light", page.data)
+
+        # Force the first pack to end with Holly and the second to
+        # start with Holly. The game must swap the first two cards.
+        packs = iter([app.lights, list(reversed(app.lights))])
+
+        def shuffle(cards):
+            cards[:] = next(packs)
+
+        with patch("whack.random.shuffle", side_effect=shuffle):
+            game = WhackGame(app.lights)
+        self.assertNotEqual(game.targets[7], game.targets[8])
+        self.assertEqual([light.id for light in app.lights], list(range(1, 9)))
+
+    def test_whole_round(self):
+        # Play through without really sleeping between targets.
+        game = WhackGame(app.lights)
+        stop = Event()
+        seen = []
+
+        def answer(seconds):
+            lit = [light.id for light in app.lights if light.state]
+            self.assertEqual(lit, [game.target])
+            self.assertLessEqual(seconds, 2)
+            seen.append(game.target)
+            if game.turn == 1:
+                return  # No tap. The light times out.
+            if game.turn == 2:
+                game.tap(game.turn, seen[0])  # Wrong decoration.
+            game.tap(game.turn, game.target)
+            game.tap(game.turn, game.target)  # Double taps don't add points.
+
+        with patch.object(stop, "wait", return_value=False):
+            with patch.object(game.answered, "wait", side_effect=answer):
+                game.run(app.lights_lock, stop)
+
+        self.assertEqual(sorted(seen[:8]), list(range(1, 9)))
+        self.assertEqual(sorted(seen[8:]), list(range(1, 9)))
+        self.assertNotEqual(seen[7], seen[8])
+        self.assertEqual(game.phase, "finished")
+        self.assertEqual(game.results, ["miss", "wrong"] + ["hit"] * 14)
+        self.assertEqual(game.status()["score"], 14)
+        self.assertFalse(any(light.state for light in app.lights))
+
+    def test_two_phones_and_late_taps(self):
+        # Wait for the first real target on the pretend Pi.
+        lit = Event()
+        with patch("whack.COUNTDOWN", 0):
+            with patch.object(RPifake.GPIO, "output", side_effect=lambda pin, value: lit.set()):
+                self.phone.post("/api/whack/start")
+                self.assertTrue(lit.wait(2))
+
+        other = api.test_client()
+        first = self.phone.get("/api/status").get_json()["whack"]
+        game = other.post("/api/whack/start").get_json()["whack"]
+        self.assertEqual(first["id"], game["id"])
+        self.assertEqual(first["target"], game["target"])
+
+        tap = {"game": game["id"], "turn": 1, "light": game["target"]}
+        for bad in [{"turn": 0}, {"game": "older-game"}]:
+            stale = self.phone.post("/api/whack/tap", json={**tap, **bad})
+            self.assertEqual(stale.get_json()["whack"]["results"], [])
+
+        # A tap just after the deadline cannot score, even if the
+        # thread hasn't switched the light off yet.
+        with patch("whack.monotonic", return_value=app.whack.deadline):
+            late = self.phone.post("/api/whack/tap", json=tap)
+            self.assertEqual(late.get_json()["whack"]["results"], [])
+
+        for phone in [self.phone, other]:
+            result = phone.post("/api/whack/tap", json=tap).get_json()["whack"]
+            self.assertEqual(result["results"], ["hit"])
+
+        other.post("/api/whack/stop", json={"game": game["id"]})
+        self.assertIsNone(app.get_status()["whack"])
+        self.assertFalse(any(light.state for light in app.lights))
+
+    def test_countdown_and_overrides(self):
+        game = self.phone.post("/api/whack/start").get_json()["whack"]
+        self.assertEqual(game["phase"], "ready")
+        self.assertIsNone(game["target"])
+        self.assertNotIn("targets", game)
+        self.assertEqual(self.phone.post("/api/whack/tap", json={}).status_code, 400)
+        self.phone.post("/api/all-off")
+        self.assertIsNone(app.player)
+        second = self.phone.post("/api/whack/start").get_json()["whack"]
+        self.phone.post("/api/whack/stop", json={"game": game["id"]})
+        self.assertEqual(app.get_status()["whack"]["id"], second["id"])
+        app.set_light(8, True)
+        self.assertIsNone(app.get_status()["whack"])
+        self.assertEqual([light.id for light in app.lights if light.state], [8])
 
 
 class ScheduleTests(unittest.TestCase):

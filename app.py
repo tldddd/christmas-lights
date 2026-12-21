@@ -7,6 +7,7 @@ from time import sleep
 from games import inorout, last_light_standing
 from lights import load_lights, off, on, setup_gpio, setup_pins
 from sequences import Sequence, load_sequences
+from whack import WhackGame
 
 
 # These are times on the Pi's own 24-hour clock.
@@ -29,6 +30,7 @@ class App:
         self.player = None
         self.stop_signal = Event()
         self.pattern_name = None
+        self.whack = None
         self.contenders = None
         self.evening = None  # We haven't looked at the clock yet.
 
@@ -120,6 +122,7 @@ class App:
                     "lights": self.copy_lights(),
                     "playing": playing,
                     "contenders": self.contenders,
+                    "whack": self.whack.status() if self.whack else None,
                 }
 
     def get_sequences(self):
@@ -155,6 +158,37 @@ class App:
                 # Visit all eight relays no matter which pattern was playing.
                 for light in self.lights:
                     off(light)
+
+    def start_whack(self):
+        with self.command_lock:
+            # A second phone joining a live round mustn't restart it.
+            if self.whack and self.player.is_alive():
+                return
+            self.stop_current_seq()
+            self.stop_signal.clear()
+            with self.lights_lock:
+                for light in self.lights:
+                    if light.state:
+                        off(light)
+                self.whack = WhackGame(self.lights)
+
+            self.pattern_name = "Whack-a-Light"
+            self.player = Thread(target=self.whack.run,
+                                 args=(self.lights_lock, self.stop_signal),
+                                 daemon=True)
+            self.player.start()
+
+    def whack_tap(self, game_id, turn, light_id):
+        with self.command_lock:
+            if self.whack and self.whack.id == game_id:
+                with self.lights_lock:
+                    self.whack.tap(turn, light_id)
+
+    def end_whack(self, game_id):
+        # Don't stop a newer game or pattern if this message arrived late.
+        with self.command_lock:
+            if self.whack and self.whack.id == game_id:
+                self.stop_current_seq()
 
     def game_inorout(self):
         # Every decoration joins the game. Each round picks one to go dark.
@@ -221,6 +255,9 @@ class App:
         # lights lock, so it can still finish its row while we wait here.
         if self.player is not None:
             self.stop_signal.set()  # Ask the player to stop.
+            if self.whack:
+                self.whack.answered.set()  # Wake a player waiting for a tap.
             self.player.join()      # Wait until it really has stopped.
+            self.whack = None
             self.player = None
             self.contenders = None

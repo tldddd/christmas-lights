@@ -26,7 +26,9 @@ def get_lights():
 # The new page asks for the lights and the pattern in one trip.
 @api.route("/api/status")
 def status():
-    return jsonify(app.get_status())
+    reply = jsonify(app.get_status())
+    reply.headers["Cache-Control"] = "no-store"
+    return reply
 
 
 # POST asks us to do something. For example, this turns on the Christmas tree:
@@ -83,6 +85,36 @@ def start_last_light_standing():
     # players from /api/status as each light goes out.
     app.game_last_light_standing()
     return jsonify(ok=True)
+
+
+# Game commands return the same scoreboard as a normal status check.
+# This lets the phone show the result without waiting for its next check.
+@api.route("/api/whack/start", methods=["POST"])
+def start_whack():
+    app.start_whack()
+    return status()
+
+
+@api.route("/api/whack/tap", methods=["POST"])
+def whack_tap():
+    data = request.get_json()
+    if not isinstance(data, dict) or not isinstance(data.get("game"), str):
+        return jsonify(error="Choose a game."), 400
+    if type(data.get("turn")) is not int or type(data.get("light")) is not int:
+        return jsonify(error="Choose a turn and a light."), 400
+    if not 1 <= data["light"] <= len(app.lights):
+        return jsonify(error="Unknown light."), 400
+    app.whack_tap(data["game"], data["turn"], data["light"])
+    return status()
+
+
+@api.route("/api/whack/stop", methods=["POST"])
+def end_whack():
+    data = request.get_json()
+    if not isinstance(data, dict) or not isinstance(data.get("game"), str):
+        return jsonify(error="Choose a game."), 400
+    app.end_whack(data["game"])
+    return status()
 
 
 def get_json(obj):

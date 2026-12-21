@@ -5,6 +5,28 @@ The old `/static/index.html` bookmark works too. The phone checks about
 once a second for the last signal sent to each relay. A quick flash can
 happen between checks. The Pi has no sensor to tell if a bulb lit up.
 
+## Whack-a-Light
+
+Tap the mallet on the home page, or bookmark
+`http://raspberrypi.local:5000/static/whack.html` on your phone.
+Opening the board leaves the show alone. **Start game** stops the show
+and gives you a three-second countdown.
+
+1. Watch the decorations. The matching picture turns gold on the phone.
+2. Tap it within two seconds for one point. The first tap counts, so a
+   wrong tap or a timeout costs that turn.
+3. After 16 turns, see your score, accuracy and longest run of hits.
+   All eight lights stay off until the next command or scheduled change.
+
+Everyone on the same Pi shares one round and score. A second phone can
+join in. Reloading the page or going back to **Lights** lets the round
+continue. **End game** stops it early. The regular controls and scheduled
+switch-off can interrupt the game too.
+
+**Try a prediction.** In `whack.py`, find the two shuffled packs. How
+many times can the snowman light up in one game? Why do we check the
+last card of the first pack before adding the second pack?
+
 ## Last Light Standing
 
 Pick a decoration to cheer for, then tap the trophy. All eight lights flash

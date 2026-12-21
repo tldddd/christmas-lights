@@ -72,6 +72,15 @@
       </ul>
     </section>
 
+    <!-- Open a separate board so game taps can't hit a relay switch. -->
+    <a class="panel game start whack" href="/static/whack.html">
+      <img class="gift" src="/static/decorations/mallet.svg" alt="">
+      <span><b>{{ playing === 'Whack-a-Light' ? 'Playing · Join game' : 'Game' }}</b>Whack-a-Light</span>
+      <span class="play">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
+      </span>
+    </a>
+
     <button class="panel game start" :class="{active: playing === 'In or Out'}"
             :aria-label="playLabel('In or Out')" @click="send('/static/inorout')">
       <img class="gift" src="/static/decorations/gift.svg" alt="">

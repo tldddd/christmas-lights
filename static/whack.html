@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073d34">
+  <title>Whack-a-Light · Christmas Lights</title>
+  <link rel="stylesheet" href="/static/christmas.css">
+  <link rel="stylesheet" href="/static/whack.css">
+  <script defer src="/static/whack.js"></script>
+</head>
+<body class="arcade">
+  <header class="sky">
+    <div class="snow"></div>
+    <div class="garland"></div>
+    <h1>Whack-a-Light</h1>
+  </header>
+  <main>
+    <div class="readout">
+      <div class="numbers">
+        <span class="points">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 3.5 7 7.5 1-5.5 5.5 1.3 7.5-6.8-3.6L5.2 22l1.3-7.5L1 9l7.5-1Z"/></svg>
+          Score <strong id="score">0</strong>
+        </span>
+        <span>Turn <strong id="turn">0 / 16</strong></span>
+      </div>
+      <div id="progress" aria-hidden="true"></div>
+    </div>
+    <div class="prompt" role="status" aria-atomic="true">
+      <h2 id="message">Connecting to the Pi…</h2>
+      <p id="hint">Get ready to tap the glowing picture.</p>
+    </div>
+    <div class="timer" aria-hidden="true"><div id="time-left"></div></div>
+    <section id="board" aria-label="Decorations"></section>
+    <section id="summary" aria-label="Final score" hidden>
+      <img src="/static/decorations/trophy.svg" alt="">
+      <div class="final"></div>
+      <div class="stats">
+        <span>Accuracy <strong id="accuracy"></strong></span>
+        <span>Best streak <strong id="streak"></strong></span>
+        <span>Missed <strong id="missed"></strong></span>
+      </div>
+    </section>
+    <!-- Make each button just once. Its name and position stay fixed all game. -->
+    <template id="tile">
+      <button type="button" class="tile" aria-disabled="true">
+        <img alt="" draggable="false">
+        <span class="label"></span>
+        <span class="mark" aria-hidden="true"></span>
+      </button>
+    </template>
+    <footer>
+      <a href="/" class="back">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        Lights
+      </a>
+      <button type="button" id="action" disabled>Start game</button>
+    </footer>
+  </main>
+  <noscript>Turn on JavaScript in your browser to play.</noscript>
+</body>
+</html>

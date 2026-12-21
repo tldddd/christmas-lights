@@ -1,0 +1,205 @@
+/* The board has its own page. Use the smaller phone viewport so showing
+   and hiding the browser toolbar can't move a target under a finger. */
+.arcade {
+  --space: clamp(10px, 1.9vmin, 20px);
+  --gap: clamp(7px, 1.5vmin, 16px);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  color: var(--evergreen);
+  -webkit-tap-highlight-color: transparent;
+}
+.arcade .sky {
+  padding: clamp(40px, 6vh, 64px) 0 clamp(20px, 3.3vh, 40px);
+  flex: none;
+  overflow: hidden;
+}
+.arcade .sky::before, .arcade .sky::after { width: min(34%, 30vh); }
+.arcade .garland { background-size: clamp(248px, 38vh, 390px) auto; }
+.arcade h1 { font-size: clamp(30px, min(8.5vw, 6vh), 55px); }
+.arcade main {
+  width: min(100%, 920px);
+  max-width: none;
+  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 5px minmax(260px, 1fr) auto;
+  align-items: stretch;
+  gap: var(--space);
+  padding: var(--space) clamp(12px, 3vw, 30px) max(var(--space), env(safe-area-inset-bottom));
+}
+.numbers, .points, .arcade footer, .back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.numbers {
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 800;
+  color: #506b62;
+  font-variant-numeric: tabular-nums;
+}
+.numbers strong { font-size: 21px; color: var(--evergreen); font-weight: 950; }
+.points svg { width: 23px; fill: #ffc651; stroke: #d38b13; stroke-linejoin: round; }
+#progress { display: flex; margin-top: 7px; gap: clamp(3px, .7vw, 7px); }
+#progress i { height: 7px; background: #dfe3d9; border-radius: 4px; flex: 1; }
+#progress .current { background: #ffbf33; }
+#progress .hit { background: var(--green); }
+#progress .wrong, #progress .miss { background: #dc6454; }
+.prompt { text-align: center; align-self: center; }
+.prompt h2 { font-size: clamp(21px, min(5.8vw, 4vh), 36px); line-height: 1.25; }
+.prompt p { margin: 3px 0 0; color: #526c61; font-size: clamp(14px, 1.9vh, 17px); }
+.timer { border-radius: 8px; overflow: hidden; }
+.arcade[data-phase="lit"] .timer { background: #e6e2d6; }
+#time-left {
+  height: 100%;
+  background: var(--green);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: 7px;
+  padding: 14px 3px;
+  border-radius: 23px;
+  background: #fffefa;
+  border: 2px solid #e6e4d7;
+  box-shadow: 0 4px #ece8db;
+  cursor: default;
+  font-size: clamp(14px, 1.8vw, 19px);
+  font-weight: 850;
+  line-height: 1.1;
+  touch-action: manipulation;
+}
+.tile img {
+  min-height: 0;
+  width: 78%;
+  height: 100%;
+  max-height: 124px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.tile .label { text-wrap: balance; }
+.tile[aria-disabled="false"] { cursor: pointer; }
+.tile[aria-disabled="true"]:active { transform: none; }
+.tile:focus-visible { outline-offset: 0; }
+.arcade[data-phase="lit"] .tile:not(.lit) img { opacity: .56; }
+.tile.lit, .tile.answer {
+  background: radial-gradient(ellipse at 50% 45%, #fffddd, #ffce42 78%);
+  color: #422d07;
+  border-color: #e19208;
+  box-shadow: 0 4px #ce8510, 0 0 18px #ffc63a8f;
+}
+.tile.lit img { filter: drop-shadow(0 4px 3px #a668172e); }
+.tile.hit {
+  color: #fff;
+  background: #087651;
+  border-color: #035b3e;
+  box-shadow: 0 4px #035b3e;
+}
+.tile.wrong, .tile.miss { background: #ffe0d4; border-color: #c43d34; box-shadow: 0 4px #c43d34; }
+.tile .mark {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 50%;
+  background: #fff;
+  color: #076443;
+  font-size: 19px;
+  font-weight: 1000;
+  width: 1.55em;
+  line-height: 1.55;
+}
+.tile.wrong .mark, .tile.miss .mark { color: #b52820; }
+.lit .mark, .answer .mark { background: none; color: #845000; }
+.arcade footer { gap: 14px; margin-top: 5px; }
+.back, #action {
+  min-height: clamp(48px, 6.6vh, 60px);
+  border-radius: 18px;
+  font-weight: 900;
+  justify-content: center;
+}
+.back { text-decoration: none; color: var(--evergreen); padding: 0 14px; }
+.back .icon { width: 21px; }
+#action {
+  background: var(--green);
+  color: white;
+  font-size: 19px;
+  flex: 1;
+}
+#action.stop { background: #fffefa; border: 2px solid #cc5346; color: #b62f26; }
+#action:disabled { opacity: .63; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .tile.lit img, .tile.hit .mark { animation: pop .19s ease-out; }
+  @keyframes pop { 50% { transform: scale(1.1); } }
+}
+@media (max-width: 650px) and (orientation: portrait) {
+  #board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .tile { padding: 7px 2px; gap: 4px; border-radius: 17px; }
+  .tile .mark { font-size: 16px; }
+}
+@media (max-height: 680px) {
+  .arcade { --space: 7px; --gap: 7px; }
+  .arcade .sky { padding: 28px 0 12px; }
+  .arcade .garland { background-size: 180px auto; }
+  .arcade main { grid-template-rows: auto auto 4px minmax(224px, 1fr) auto; }
+  .tile { padding: 4px 2px; gap: 2px; border-radius: 14px; font-size: 13px; }
+  .numbers { font-size: 14px; }
+  .numbers strong { font-size: 17px; }
+  .prompt p { margin-top: 0; font-size: 13px; }
+  .back, #action { min-height: 44px; font-size: 16px; }
+  .tile .mark { top: 3px; right: 4px; font-size: 14px; }
+}
+@media (max-height: 500px) {
+  .arcade .sky { display: none; }
+  .arcade main { grid-template-rows: auto auto 3px minmax(132px, 1fr) auto; gap: 4px; padding-block: 4px; }
+  .prompt h2 { font-size: 18px; }
+  .prompt p { font-size: 12px; }
+  #progress { margin-top: 2px; }
+  #progress i { height: 4px; }
+  .arcade footer { margin-top: 3px; }
+}
+
+/* At the end the score takes the board's place. Play again stays put. */
+#board[hidden] { display: none; }
+#summary:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2vh, 24px);
+  padding: 12px;
+  background: radial-gradient(ellipse at 50% 15%, #fffdf4, #fff1ce);
+  border: 2px solid #f0d595;
+  border-radius: 24px;
+}
+#summary img { height: 42%; max-height: 175px; min-height: 0; }
+.final {
+  font: 700 clamp(24px, 4.5vh, 44px) Fraunces, Georgia, serif;
+  letter-spacing: -.03em;
+}
+.stats { width: min(100%, 460px); display: flex; text-align: center; }
+.stats span { flex: 1; color: #795325; font-size: clamp(13px, 2vh, 18px); }
+.stats span + span { border-left: 1px solid #e4c990; }
+.stats strong { display: block; font-size: 1.5em; font-weight: 900; color: var(--evergreen); }
+@media (max-height: 500px) {
+  #summary:not([hidden]) { display: grid; grid-template-columns: auto 1fr; }
+  #summary img { height: 74px; grid-row: span 2; }
+  .final { text-align: center; }
+}
