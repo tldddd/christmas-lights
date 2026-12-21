@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#073d34">
   <title>Christmas Lights · 30 Merton Crescent</title>
   <link rel="stylesheet" href="/static/christmas.css">
+  <link rel="stylesheet" href="/static/standing.css">
 </head>
 <body>
 <header class="sky">
@@ -91,36 +92,77 @@
       </span>
     </button>
 
-    <section class="panel standing" ref="scoreboard">
-      <button class="game start" :class="{active: standing}"
-              :aria-label="playLabel('Last Light Standing')"
-              @click="startStanding">
-        <img class="gift" src="/static/decorations/trophy.svg" alt="">
-        <span><b>{{ standing ? 'Playing' : 'Game' }}</b>Last Light Standing</span>
-        <span class="play">
-          <svg class="icon" aria-hidden="true">
-            <use :href="standing ? '/static/controls.svg#restart' : '/static/controls.svg#play'"/>
-          </svg>
-        </span>
-      </button>
-
-      <!-- Stay on this card to follow the round without scrolling back up. -->
-      <div v-if="standing && contenders" class="scores">
-        <div class="result" role="status">
-          <strong v-if="winner">{{ winner.name }} wins!</strong>
-          <strong v-else>{{ contenders.length }} lights left</strong>
-          <span>{{ winner ? 'All lights will come back on' : 'One goes out every 2 seconds' }}</span>
-        </div>
-        <ul class="players">
-          <li v-for="light in lights" :key="light.id"
-              :class="{out: !contenders.includes(light.id), won: winner === light}">
-            <img :src="iconFor(light)" alt="">
-            {{ light.name }}
-          </li>
-        </ul>
-      </div>
-    </section>
+    <button class="panel game start standing" :class="{active: standing}"
+            :aria-label="standing ? 'Watch Last Light Standing' : 'Start Last Light Standing'"
+            :disabled="!connected || starting" @click="openStanding">
+      <img class="gift" src="/static/decorations/trophy.svg" alt="">
+      <span><b>{{ standing ? remaining.length + ' left · Watch' : 'Game' }}</b>Last Light Standing</span>
+      <span class="play">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
+      </span>
+    </button>
   </div>
+
+  <!-- The game uses the whole screen, even when the controller has two columns.
+       A dialog also keeps taps and keyboard focus away from the relay buttons. -->
+  <dialog ref="board" class="board" aria-labelledby="game-title" @cancel.prevent="leaveBoard">
+    <header class="sky">
+      <div class="snow"></div>
+      <div class="garland"></div>
+      <h2 id="game-title">Last Light Standing</h2>
+    </header>
+    <div class="arena">
+      <div class="result" role="status" aria-atomic="true">
+        <template v-if="commandError">
+          <strong>Command failed</strong>
+          <span>{{ commandError }}</span>
+        </template>
+        <template v-else-if="!connected">
+          <strong>Reconnecting…</strong>
+          <span>Waiting for the Pi</span>
+        </template>
+        <template v-else-if="starting">
+          <strong>Get ready!</strong>
+          <span>Starting the round…</span>
+        </template>
+        <template v-else-if="winner">
+          <strong><img src="/static/decorations/trophy.svg" alt="">{{ winner.name }} wins!</strong>
+          <span>{{ standing ? 'All eight lights will come back on' : 'All eight lights are back on' }}</span>
+        </template>
+        <template v-else-if="standing">
+          <strong>{{ remaining.length }} lights left</strong>
+          <span>{{ eliminated ? eliminated + ' is out' : 'One light goes out every 2 seconds' }}</span>
+        </template>
+        <template v-else>
+          <strong>Round over</strong>
+          <span>{{ playing ? 'Now playing ' + playing : onCount + ' of ' + lights.length + ' lights on' }}</span>
+        </template>
+      </div>
+
+      <!-- Keep each picture in its own place as the lights drop out. -->
+      <ul class="players" aria-label="Decorations">
+        <li v-for="light in lights" :key="light.id"
+            :class="{out: !remaining.includes(light.id), won: winner === light}">
+          <img :src="iconFor(light)" alt="">
+          <span>{{ light.name }}</span>
+          <b v-if="winner === light" class="badge winner">Winner</b>
+          <b v-else-if="!remaining.includes(light.id)" class="badge">{{ standing || winner ? 'Out' : 'Off' }}</b>
+        </li>
+      </ul>
+
+      <footer>
+        <button class="back" autofocus @click="leaveBoard">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          Lights
+        </button>
+        <button class="stop" @click="send('/api/all-off')" :disabled="starting">All Off</button>
+        <button class="again" @click="startStanding()" :disabled="starting || !connected">
+          <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#restart"/></svg>
+          {{ standing ? 'Restart' : 'Play again' }}
+        </button>
+      </footer>
+    </div>
+  </dialog>
 </main>
 
 <!-- Vue draws the buttons. Axios sends messages to the Pi. -->
@@ -136,7 +178,10 @@
         sequences: null,
         playing: null,
         contenders: null,
-        showScores: false,
+        starting: false,
+        lastWinner: null,
+        eliminated: '',
+        checkNumber: 0,
         connected: false,
         commandError: '',
         // The order here is the order of the buttons on the page.
@@ -154,9 +199,17 @@
       standing() {
         return this.playing === 'Last Light Standing'
       },
+      remaining() {
+        if (this.standing && !this.starting && this.contenders) return this.contenders
+        if (this.starting || this.standing) return this.lights.map(light => light.id)
+        // Keep the final board in place after the Pi resets the lights.
+        if (this.lastWinner) return [this.lastWinner]
+        // If someone stopped the game, show the actual switches.
+        return this.lights.filter(light => light.state).map(light => light.id)
+      },
       winner() {
-        if (this.contenders && this.contenders.length === 1) {
-          return this.lights.find(light => light.id === this.contenders[0])
+        if ((this.standing || this.lastWinner) && this.remaining.length === 1) {
+          return this.lights.find(light => light.id === this.remaining[0])
         }
         return null
       },
@@ -169,10 +222,56 @@
         // For example, the CSV column "tree" matches the file tree.svg.
         return '/static/decorations/' + light.seq_code + '.svg'
       },
-      startStanding() {
-        // Only scroll on the phone that started the game.
-        this.showScores = true
-        this.send('/api/last-light-standing')
+      openStanding() {
+        this.commandError = ''
+        const board = this.$refs.board
+        // Older iPads can show the board without the built-in dialog helper.
+        if (board.showModal) board.showModal()
+        else board.setAttribute('open', '')
+        document.documentElement.classList.add('watching')
+        if (!this.standing) this.startStanding(true)
+      },
+      leaveBoard() {
+        // Returning to the lights doesn't stop the game.
+        const board = this.$refs.board
+        if (board.close) board.close()
+        else board.removeAttribute('open')
+        document.documentElement.classList.remove('watching')
+      },
+      async startStanding(checkFirst = false) {
+        if (this.starting) return
+        this.starting = true
+        // Another phone might have started a round since our last check.
+        // Only the Restart button should interrupt a game in progress.
+        if (checkFirst) {
+          await this.refresh()
+          if (!this.connected || this.standing) {
+            this.starting = false
+            return
+          }
+        }
+        this.lastWinner = null
+        this.eliminated = ''
+        await this.send('/api/last-light-standing')
+        this.starting = false
+      },
+      updateStanding(next) {
+        // Compare player numbers, not bulb states. Everyone stays in
+        // during the opening flashes, even while all the lights are off.
+        const previous = this.contenders
+        this.contenders = next
+        if (this.standing && next) {
+          this.lastWinner = next.length === 1 ? next[0] : null
+          if (previous && next.length === previous.length - 1) {
+            const out = this.lights.find(light => previous.includes(light.id) && !next.includes(light.id))
+            this.eliminated = out ? out.name : ''
+          } else if (!previous || next.length !== previous.length) {
+            this.eliminated = ''
+          }
+        } else if (this.playing || this.onCount !== this.lights.length) {
+          // All Off, another pattern or a manual change interrupts the round.
+          this.lastWinner = null
+        }
       },
       playLabel(name) {
         if (this.playing === name) return 'Playing ' + name + '. Restart'
@@ -186,9 +285,8 @@
           await axios.post(address, details)
           this.commandError = ''
           // Check straight away so the buttons respond quickly.
-          this.refresh()
+          await this.refresh()
         } catch {
-          this.showScores = false
           this.commandError = 'Could not confirm that command. Check the lights and try again.'
         }
       },
@@ -205,34 +303,27 @@
       async refresh() {
         // Don't let an older reply replace a newer one.
         clearTimeout(this.timer)
-        if (this.checking) {
-          this.checkAgain = true
-          return
-        }
-        this.checking = true
+        const check = ++this.checkNumber
         try {
           const reply = await axios.get('/api/status')
+          if (check !== this.checkNumber) return
           this.lights = reply.data.lights
           this.playing = reply.data.playing
-          this.contenders = reply.data.contenders
-          if (this.showScores && this.standing && this.contenders) {
-            this.showScores = false
-            await this.$nextTick()
-            this.$refs.scoreboard.scrollIntoView({ block: 'nearest' })
-          }
+          this.updateStanding(reply.data.contenders)
           this.connected = true
           if (this.sequences === null) await this.loadPatterns()
         } catch {
+          if (check !== this.checkNumber) return
           this.connected = false
-          this.playing = null
-          this.contenders = null
+          // Leave the pictures in place until the Pi can update us.
+          // A dropped connection doesn't mean the game stopped.
+          if (!this.standing) this.playing = null
         }
-        this.checking = false
+        if (check !== this.checkNumber) return
         // A pattern or another phone might have changed the lights.
         // Check more often during the short game to catch the flashes.
-        const delay = this.standing ? 200 : 1000
-        this.timer = setTimeout(this.refresh, this.checkAgain ? 0 : delay)
-        this.checkAgain = false
+        const delay = this.connected && this.standing ? 200 : 1000
+        this.timer = setTimeout(this.refresh, delay)
       }
     },
     mounted() {

@@ -1,0 +1,204 @@
+/* The gold trophy on the controller opens a board just for this game. */
+.standing { background: #fff1ce; border-color: #f2db9f; font-size: 22px; }
+.standing .gift { flex: none; }
+.standing b { color: #88500e; }
+.standing .play { background: #925414; }
+@media (max-width: 950px) {
+  .standing { padding-inline: 14px; font-size: 20px; }
+  .standing .gift { width: 52px; }
+}
+
+/* Keep the controller's scroll position while the board is open.
+   dvh follows Safari's toolbar as well as screen rotation. */
+html.watching, html.watching body { overflow: hidden; }
+.board {
+  --space: clamp(12px, 2.2vmin, 26px);
+  position: fixed;
+  z-index: 1;
+  overflow: auto;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  color: var(--evergreen);
+  background: var(--cream);
+  overscroll-behavior: contain;
+  -webkit-text-size-adjust: 100%;
+}
+.board:not([open]) { display: none; }
+.board[open] { display: flex; flex-direction: column; }
+.board .sky {
+  flex: none;
+  padding: clamp(48px, 7vh, 75px) 0 clamp(26px, 4vh, 56px);
+  overflow: hidden;
+}
+.board .garland { background-size: clamp(270px, 40vh, 410px) auto; }
+.board .sky::before, .board .sky::after { width: min(32%, 32vh); }
+.board h2 {
+  font-size: clamp(26px, min(6.5vw, 5.6vh), 58px);
+  letter-spacing: -.04em;
+  color: var(--cream);
+  text-shadow: 0 3px #083d30;
+  line-height: 1.1;
+}
+.arena {
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+  gap: var(--space);
+  padding: var(--space) clamp(12px, 3vw, 40px) max(var(--space), env(safe-area-inset-bottom));
+}
+.result { text-align: center; }
+.result strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+  font: 710 clamp(24px, min(5vw, 5vh), 48px)/1.28 Fraunces, Georgia, serif;
+  letter-spacing: -.035em;
+}
+.result img { height: 1.2em; width: 1.3em; }
+.result span { color: #53665a; font-size: clamp(15px, 2.2vh, 21px); }
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 1.7vmin, 18px);
+  margin: 0;
+}
+.players li {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 8px;
+  /* Reserve the badge space before anyone goes out to avoid jumps. */
+  padding: 32px 5px clamp(12px, 2vh, 28px);
+  border: 2px solid #f0d598;
+  border-radius: clamp(16px, 2.5vw, 28px);
+  background: radial-gradient(ellipse at 50% 30%, #fff5c7, #fffefa 78%);
+  box-shadow: 0 4px #f1e4c9;
+  text-align: center;
+  font-size: clamp(15px, 2vw, 22px);
+  font-weight: 850;
+  line-height: 1.1;
+}
+.players img {
+  display: block;
+  width: 78%;
+  height: 100%;
+  min-height: 0;
+  max-height: 160px;
+  object-fit: contain;
+}
+.players .badge {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  background: #e0e2db;
+  border-radius: 2em;
+  padding: 4px 10px;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: .05em;
+}
+.players .out {
+  background: #f1efe7;
+  border-color: #e7e4da;
+  box-shadow: none;
+  color: #596158;
+}
+.players .out img { filter: grayscale(1); opacity: .36; }
+.players .won {
+  color: #4f3206;
+  background: radial-gradient(#fffbe1 10%, #ffda61 80%);
+  border-color: #df9305;
+  box-shadow: 0 4px #dc9108, 0 0 22px #ffc63a80;
+}
+.players .winner { color: #fff; background: #086343; }
+@media (prefers-reduced-motion: no-preference) {
+  .players img { transition: opacity .25s, filter .25s; }
+  .players .won img { animation: celebrate .45s ease-out; }
+  @keyframes celebrate { from { transform: scale(.78); } }
+}
+
+.board footer, .board footer button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space);
+}
+.board footer button {
+  gap: 8px;
+  min-height: clamp(48px, 6.5vh, 62px);
+  flex: 1;
+  font-size: clamp(16px, 2.2vh, 20px);
+  font-weight: 850;
+  border-radius: 16px;
+  touch-action: manipulation;
+}
+.board .icon { width: 21px; height: 21px; }
+.board .again { background: var(--green); color: white; }
+.board .stop { color: #b62f26; border: 2px solid #cf5346; background: #fffefa; }
+.board button:disabled { opacity: .55; }
+
+/* On a tall iPad, keep each name close to its picture. */
+@media (min-width: 681px) and (orientation: portrait) {
+  .players li {
+    grid-template-rows: minmax(0, 190px) auto;
+    align-content: center;
+    font-size: clamp(16px, 2.25vw, 22px);
+  }
+  .players img { width: 90%; max-height: 190px; }
+}
+
+/* Two columns leave room for names on phones and in iPad Split View. */
+@media (max-width: 680px) and (orientation: portrait) {
+  .players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .players li { padding: 22px 2px 7px; gap: 3px; font-size: 14px; }
+  .players .badge { font-size: 10px; padding: 3px 6px; top: 4px; right: 4px; }
+  .board .sky { padding: 42px 0 26px; }
+  .board .garland { background-size: 248px auto; }
+  .result strong { font-size: clamp(20px, 5.9vw, 31px); }
+}
+@media (max-width: 500px) {
+  .board { --space: 9px; }
+  .board footer button { font-size: 15px; gap: 3px; }
+  .board .again .icon { display: none; }
+  .board .again { flex: 1.2; }
+}
+@media (max-height: 650px) {
+  .board { --space: 8px; }
+  .board .sky { padding: 32px 0 14px; }
+  .board .garland { background-size: 200px auto; }
+  .players li { padding: 4px 2px; gap: 2px; font-size: 13px; }
+  /* Keep announcing the badges even when only the pictures fit. */
+  .players .badge { clip-path: inset(100%); }
+  .players .out span { text-decoration: line-through; }
+  .board footer button { min-height: 44px; }
+}
+@media (max-height: 500px) {
+  .board .sky { display: none; }
+  .arena { grid-template-rows: auto minmax(145px, 1fr) auto; }
+  .result strong { font-size: 20px; }
+  .result span { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .board .sky::before, .board .sky::after { width: 23%; }
+  .board h2 { font-size: 23px; }
+}

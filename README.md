@@ -30,12 +30,15 @@ last card of the first pack before adding the second pack?
 ## Last Light Standing
 
 Pick a decoration to cheer for, then tap the trophy. All eight lights flash
-twice. Every two seconds a random light drops out. The scoreboard crosses
-out each eliminated decoration and names the winner on every connected phone.
+twice. Every two seconds a random light drops out and its picture fades.
+Tap the trophy on another phone or tablet to watch the same round. Tap
+**Lights** to leave the scoreboard while the game carries on.
 
 The winner flashes four times, stays on for five seconds, then all eight
-lights come back on. Tap the trophy to play again. A manual command, another
-game or the scheduled switch-off cancels the round and its final reset.
+lights come back on. The winner stays on the board until you play again
+or change the lights. **Restart** starts a fresh round. **All Off**, a
+manual change, another game or the scheduled switch-off cancels the round
+and its final reset.
 
 **Try a prediction.** How many lights must drop out to leave one winner?
 Look at the `while` loop in `last_light_standing` in `games.py`. Why can't
