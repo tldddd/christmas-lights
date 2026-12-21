@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- These little drawings use the colour of the button or heading. -->
+  <symbol id="power" viewBox="0 0 24 24">
+    <path d="M12 2v10m-6-7a9 9 0 1 0 12 0"/>
+  </symbol>
+  <symbol id="bulb" viewBox="0 0 24 24">
+    <path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 3h4m-3 3h2"/>
+  </symbol>
+  <symbol id="waves" viewBox="0 0 24 24">
+    <path d="M2 10v4m5-8v12m5-16v20m5-15v10m5-7v4"/>
+  </symbol>
+  <symbol id="play" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M7 5v14q0 2 2 1l11-7q1.5-1 0-2L9 4Q7 3 7 5Z"/>
+  </symbol>
+  <symbol id="sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4.5"/>
+    <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2"/>
+  </symbol>
+  <symbol id="flash" viewBox="0 0 24 24">
+    <path d="M14 1 4 14h7l-1 9 10-14h-7Z"/>
+  </symbol>
+  <symbol id="fast-flash" viewBox="0 0 24 24">
+    <path d="M11 2 2 14h6l-1 8L17 9h-7Zm10 6 2-3m-4 11 3 2"/>
+  </symbol>
+  <symbol id="single" viewBox="0 0 24 24">
+    <circle cx="4" cy="12" r="2.4" fill="currentColor"/>
+    <circle cx="12" cy="12" r="2.4"/><circle cx="20" cy="12" r="2.4"/>
+  </symbol>
+  <symbol id="fast-single" viewBox="0 0 24 24">
+    <path d="m8 6 6 6-6 6m7-12 6 6-6 6M2 9l3 3-3 3"/>
+  </symbol>
+  <symbol id="steps" viewBox="0 0 24 24">
+    <path d="M2 19h6v-7h7V5h7"/>
+  </symbol>
+</svg>

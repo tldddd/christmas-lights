@@ -1,0 +1,285 @@
+/* The Pi serves both fonts, just like it serves the pictures. */
+@font-face {
+  font-family: Nunito;
+  src: url("fonts/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url("fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+[v-cloak] { display: none; }
+body {
+  --cream: #faf7ef;
+  --evergreen: #113f35;
+  --green: #087651;
+  --mint: #e8f4ec;
+  --line: #e9ebe5;
+  margin: 0;
+  background: var(--cream);
+  font: 750 17px/1.3 Nunito, system-ui, sans-serif;
+  color: #233d36;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 3px solid #3272b7; outline-offset: 2px; }
+button:active { transform: scale(.98); }
+ul { margin: 0; padding: 0; list-style: none; }
+h1, h2, .game { font-family: Fraunces, Georgia, serif; font-weight: 690; margin: 0; }
+h2 { color: var(--evergreen); font-size: 28px; letter-spacing: -.7px; }
+
+/* The snow repeats across the sky. The two edges use the same forest,
+   with the one on the right flipped like a reflection in a mirror. */
+.sky {
+  background: radial-gradient(ellipse at 50% 120%, #17624f, #073d34 75%);
+  position: relative;
+  isolation: isolate;
+  color: var(--cream);
+  text-align: center;
+  padding: 72px 0 51px;
+}
+.sky::before, .sky::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto -1px 0;
+  width: min(37%, 500px);
+  z-index: -1;
+  background: url("forest.svg") left bottom / 100% auto no-repeat;
+}
+.sky::after { left: auto; right: 0; transform: scaleX(-1); }
+.garland {
+  background: url("garland.svg") center top / 410px auto repeat-x;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 76px;
+}
+/* Leave the centre clear so snowflakes never land on the lettering. */
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("snow.svg") center top / 370px 190px;
+  mask-image: radial-gradient(ellipse clamp(245px, 31vw, 400px) 76px at 50% 56%, transparent 76%, black);
+}
+h1 {
+  font-size: clamp(44px, 5vw, 64px);
+  letter-spacing: -.04em;
+  line-height: 1.08;
+  text-shadow: 0 3px #083d30;
+}
+.sky p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #ffda86;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+  font-size: 13px;
+  font-weight: 850;
+  margin: 14px 0 0;
+}
+.sky p::before, .sky p::after {
+  content: "";
+  width: 34px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* On a wide screen the sequences sit beside the light switches. */
+main {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 24px;
+  max-width: 1120px;
+  padding: 30px 32px 44px;
+  margin: auto;
+  align-items: start;
+}
+.alert { grid-column: 1 / -1; color: #a12729; margin: 0; }
+.panel {
+  background: #fffefa;
+  border: 1px solid #e7e4d8;
+  border-radius: 24px;
+  box-shadow: 0 4px 13px #40331108, 0 2px 2px #40331104;
+  padding: 0 26px 10px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 80px;
+  border-bottom: 1px solid var(--line);
+}
+.icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.heading .icon { color: var(--green); }
+.count {
+  white-space: nowrap;
+  font-size: 14px;
+  color: #547068;
+  font-weight: 700;
+  margin-left: 4px;
+}
+.all-off {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: #c73c38;
+  font-size: 16px;
+  font-weight: 800;
+  color: white;
+}
+.all-off .icon { width: 19px; height: 19px; color: inherit; stroke-width: 2.4; }
+li + li { border-top: 1px solid var(--line); }
+.light {
+  display: flex;
+  align-items: center;
+  min-height: 69px;
+  gap: 16px;
+}
+.decoration { width: 45px; height: 45px; flex: none; }
+.switch {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+  font-weight: 800;
+  font-size: 15px;
+  background: #f0f1ec;
+  border-radius: 25px;
+}
+.switch button { min-height: 44px; width: 64px; border-radius: inherit; color: #637169; }
+.switch [aria-pressed="true"] {
+  color: #30433d;
+  background: white;
+  border: 3px solid #f0f1ec;
+  box-shadow: inset 0 0 0 1px #e3e5df;
+}
+.switch .on[aria-pressed="true"] {
+  color: white;
+  background: var(--green);
+  box-shadow: none;
+}
+
+/* Make the whole sequence row a button, so little fingers can tap anywhere. */
+.shows { display: grid; gap: 20px; }
+.start {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 15px;
+  width: 100%;
+  min-height: 69px;
+}
+.pattern { color: var(--green); width: 23px; height: 23px; }
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: auto;
+  height: 37px;
+  width: 37px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--green);
+}
+.play .icon { stroke: none; width: 19px; height: 19px; }
+.start small {
+  font: 800 13px Nunito, system-ui, sans-serif;
+  color: var(--green);
+  margin-left: auto;
+}
+.start small + .play { margin-left: 0; }
+.active .play, .game .play { color: white; background: var(--green); }
+.game {
+  min-height: 113px;
+  padding: 16px 26px 16px 18px;
+  color: var(--evergreen);
+  background: #e1f0e4;
+  border-color: #cfe5d6;
+  font-size: 26px;
+  letter-spacing: -.5px;
+}
+.game b {
+  display: block;
+  text-transform: uppercase;
+  font: 900 12px Nunito, system-ui, sans-serif;
+  color: var(--green);
+  letter-spacing: .15em;
+}
+.gift { width: 78px; height: 72px; }
+@media (hover: hover) {
+  .all-off:hover { background: #ad2929; }
+  .switch button[aria-pressed="false"]:hover { color: #112922; }
+  .start:hover .play { background: var(--evergreen); color: white; }
+}
+
+/* Narrow screens get a single column and buttons at least 44 pixels tall. */
+@media (max-width: 950px) {
+  main { padding: 20px; gap: 16px; grid-template-columns: 1.2fr 1fr; }
+  .panel { padding-inline: 17px; }
+  .light, .start { gap: 10px; font-size: 16px; }
+  .game { font-size: 24px; }
+  .switch button { width: 54px; }
+}
+@media (max-width: 790px) {
+  main { grid-template-columns: 1fr; max-width: 600px; }
+  .sky { padding: 58px 0 48px; }
+  .garland { background-size: 310px auto; }
+  .snow { mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, transparent 79%, black); }
+  .sky p { margin-top: 10px; font-size: 11px; }
+  .shows { gap: 16px; }
+  .heading { min-height: 68px; }
+  .light, .start { min-height: 62px; }
+  .game { min-height: 100px; }
+  .decoration { width: 40px; height: 40px; }
+}
+@media (max-width: 500px) {
+  main { padding: 14px 10px 28px; }
+  .panel { border-radius: 19px; padding-inline: 14px; }
+  .sky { padding: 51px 0 45px; }
+  .snow { mask-image: linear-gradient(transparent 72%, black 85%); }
+  h1 { font-size: 9.4vw; }
+  .sky p { font-size: 10px; gap: 7px; }
+  .sky p::before, .sky p::after { width: 16px; }
+  .heading { gap: 6px; }
+  .heading .icon { width: 22px; }
+  h2 { font-size: 24px; }
+  .count { font-size: 13px; }
+  .all-off { padding-inline: 13px; gap: 5px; font-size: 15px; }
+  .all-off .icon { width: 17px; }
+  .light, .start { gap: 9px; font-size: 15px; }
+  .game { font-size: 22px; }
+  .switch button { width: 49px; }
+  .switch { font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .heading > .icon { display: none; }
+  .decoration { width: 32px; }
+  .switch button { width: 44px; }
+  .gift { width: 54px; }
+}

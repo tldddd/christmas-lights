@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 450 186">
+  <defs>
+    <g id="pine">
+      <path fill="#694834" d="M-5 89h10v26H-5z"/>
+      <path fill="#11614b" d="M0 0L-21 41h8l-18 30h12l-21 32Q0 110 40 103L19 71h12L13 41h8Z"/>
+      <path fill="#298166" d="M0 0v106q-19 1-40-3l21-32h-12l18-30h-8Z"/>
+      <path fill="#e5f5e7" d="M0 0l-22 42q7 4 15-3 7 10 15 1 7 6 14 2ZM-14 42l-18 30q7 5 15-2 10 10 17 0 11 11 18 0 9 9 14 2L13 41l7 20q-20 8-40 0ZM-20 72l-21 31q11 6 19-2 8 11 22 1 11 11 23-1 10 9 18 2L20 72l10 21q-30 8-60 0Z"/>
+    </g>
+    <path id="star" fill="#ffcf65" d="M0-13l4 8 9 1-7 7 2 9-8-5-8 5 2-9-7-7 9-1Z"/>
+    <path id="distant" fill="#377866" d="M0 0l-16 37h6l-15 30h10l-16 29h62L15 67h10L10 37h6Z"/>
+  </defs>
+  <g opacity=".7">
+    <use xlink:href="#distant" x="3" y="44"/>
+    <use xlink:href="#distant" x="57" y="74"/>
+    <use xlink:href="#distant" x="151" y="65"/>
+    <use xlink:href="#distant" x="211" y="89"/>
+    <use xlink:href="#distant" transform="translate(243 116) scale(.6)"/>
+    <use xlink:href="#distant" transform="translate(270 128) scale(.48)"/>
+  </g>
+  <path fill="#b8d9cb" d="M0 123Q105 118 228 154T450 186H0Z"/>
+  <path fill="#e4efe4" d="M0 138Q88 170 162 155T341 169L450 186H0Z"/>
+  <use xlink:href="#pine" transform="translate(25 67) scale(.9)"/>
+  <use xlink:href="#pine" transform="translate(106 21) scale(1.24)"/>
+  <use xlink:href="#star" x="106" y="20"/>
+  <g fill="#ff7763">
+    <circle cx="94" cy="86" r="4"/><circle cx="129" cy="123" r="4"/><circle cx="88" cy="131" r="4"/>
+  </g>
+  <g fill="#ffd26a">
+    <circle cx="119" cy="90" r="4"/><circle cx="90" cy="56" r="3"/><circle cx="108" cy="120" r="4"/>
+  </g>
+  <use xlink:href="#pine" transform="translate(182 88) scale(.72)"/>
+  <path fill="#faf7ef" d="M0 157Q56 142 126 162T255 173Q350 182 450 186H0Z"/>
+</svg>

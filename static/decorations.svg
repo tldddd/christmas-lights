@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <!-- Each decoration has the same short code as its column in the CSV. -->
+  <defs>
+    <g id="cane" fill="none" stroke-width="11">
+      <path d="M0 22a10 10 0 0 1 20 0v35" stroke="#ef534d" stroke-linecap="round"/>
+      <path d="M0 22a10 10 0 0 1 20 0v35" stroke="#fff6dc" stroke-dasharray="6 7" stroke-dashoffset="-3"/>
+    </g>
+    <g id="face">
+      <path d="M-20-5q-4 12 5 15 1 6 9 6 6 9 13 0 9 0 9-7 8-3 4-14Z" fill="#e2eeef"/>
+      <rect x="-17" y="-12" width="34" height="19" rx="9" fill="#ffbe88"/>
+      <g fill="#4f3527"><circle cx="-7" cy="-4" r="1.8"/><circle cx="7" cy="-4" r="1.8"/><circle cy="6" r="3"/></g>
+      <path fill="#fff" d="M0 1q-6-6-15 4 8 5 15-1 8 6 15 1Q6-5 0 1"/>
+      <ellipse cy="0" rx="4.2" ry="3" fill="#f28162"/>
+      <path fill="#e64042" d="M-18-12q0-21 19-21 14 0 24 15l-9-1 2 7Z"/>
+      <path fill="#fa6452" d="M-17-13q2-20 19-20-10 6-10 20Z"/>
+      <rect x="-21" y="-16" width="42" height="7.5" rx="3.75" fill="#eff5f6"/>
+      <circle cx="24" cy="-17" r="6" fill="#e2ecef"/>
+    </g>
+    <g id="wheel">
+      <circle r="10" fill="#233d40"/><circle r="5.5" fill="#abc4c5"/><circle r="2" fill="#faf7ef"/>
+    </g>
+    <path id="spark" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7" fill="#ffbe38"/>
+  </defs>
+
+  <symbol id="cc" viewBox="0 0 64 64">
+    <g transform="translate(32 36) rotate(-25) scale(.94) translate(-20 -36)"><use xlink:href="#cane"/></g>
+    <g transform="translate(64 -3) scale(-1 1) translate(32 36) rotate(-25) scale(.94) translate(-20 -36)"><use xlink:href="#cane"/></g>
+    <path d="M32 35q-21-12-15 4 1 6 15 0 17 9 17 0 2-15-17-4" fill="#168456"/>
+    <circle cx="32" cy="37" r="5" fill="#0a6749"/>
+  </symbol>
+  <symbol id="ms" viewBox="0 0 64 64">
+    <use xlink:href="#wheel" x="13" y="48"/><use xlink:href="#wheel" x="51" y="48"/>
+    <path d="M30 30l-6 8 13 5-2 7" fill="none" stroke="#334649" stroke-width="7" stroke-linecap="round"/>
+    <path d="M51 48L41 24h-8" stroke="#427576" stroke-width="4" fill="none"/>
+    <path d="M20 34q0-21 14-14l10 6-2 6-10-3-5 8M2 39q9-12 21-2l-1 5q-9-6-20-1M28 40l10-9 7 3-10 11Z" fill="#e9403e"/>
+    <use xlink:href="#face" transform="translate(23 20) scale(-.55 .55)"/>
+    <circle cx="48" cy="28" r="5" fill="#ffbc35"/>
+  </symbol>
+  <symbol id="ws" viewBox="0 0 64 64">
+    <path fill="#eb4140" d="M5 58q6-22 20-22 20 0 24-9l8 9-13 13 2 9Z"/>
+    <path d="M47 29q-6-11 1-9l2 3q5-15 12-6 4 5-5 17Z" fill="#218761"/>
+    <path d="M46 27l12 9" stroke="#d8e8e9" stroke-width="5"/>
+    <use xlink:href="#face" transform="translate(23 34) scale(-.87 .87)"/>
+    <path d="M43 16l-3-4m9 1-1-6m6 5 3-5" stroke="#f4b039" stroke-linecap="round" stroke-width="3"/>
+  </symbol>
+  <symbol id="hh" viewBox="0 0 64 64">
+    <rect x="7" y="16" width="25" height="32" rx="3" fill="#16835c"/>
+    <path d="M12 21h14v12H12z" fill="#ffe294"/>
+    <path d="M5 17v-6h29v6M40 31l-3-14h14l-3 14" fill="#cc3531"/>
+    <rect x="28" y="28" width="27" height="17" rx="4" fill="#ef5244"/>
+    <path d="M3 43h53l6 8H3Z" fill="#ffb736"/>
+    <circle cx="54" cy="33" r="4" fill="#ffdb79"/>
+    <use xlink:href="#wheel" x="17" y="49"/><use xlink:href="#wheel" transform="translate(43 50) scale(.78)"/>
+    <g fill="#a7c8c3"><circle cx="43" cy="11" r="3"/><circle cx="51" cy="6" r="4"/></g>
+  </symbol>
+  <symbol id="li" viewBox="0 0 64 64">
+    <path d="M3 10q27 21 58 0M12 16v12m20-7v18m20-23v12" stroke="#155947" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <g fill="#155947"><rect x="7" y="25" width="10" height="7" rx="2"/><rect x="27" y="36" width="10" height="7" rx="2"/><rect x="47" y="25" width="10" height="7" rx="2"/></g>
+    <ellipse cx="12" cy="39" rx="7" ry="10" fill="#f2544e"/><ellipse cx="32" cy="50" rx="7" ry="10" fill="#ffb632"/><ellipse cx="52" cy="39" rx="7" ry="10" fill="#26a476"/>
+    <path d="M10 35v5m20 6v5m20-16v5" stroke="#fff" opacity=".75" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="fs" viewBox="0 0 64 64">
+    <path d="M13 59q-5-25 19-25t20 25Z" fill="#cf3032"/>
+    <use xlink:href="#face" transform="translate(31 39) scale(1.1)"/>
+  </symbol>
+  <symbol id="sm" viewBox="0 0 64 64">
+    <path d="M6 31l18 16m17-3 16-16" stroke="#875330" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#e8f4f6" stroke="#b6d6e1" stroke-width="2"><ellipse cx="32" cy="46" rx="19" ry="15"/><circle cx="32" cy="24" r="13"/></g>
+    <path d="M15 17v-5h7V2h20v10h7v5Z" fill="#203e43"/>
+    <path d="M22 10h20" stroke="#ec4941" stroke-width="4"/>
+    <path d="M20 32q10 4 23 0l3 6-6 1 5 10-7 2-5-11q-10 0-16-2Z" fill="#e64840"/>
+    <g fill="#233839"><circle cx="27" cy="22" r="1.7"/><circle cx="37" cy="22" r="1.7"/><circle cx="30" cy="46" r="2.3"/><circle cx="30" cy="54" r="2.3"/></g>
+    <path d="M31 25l14 3-14 2Z" fill="#f78a2d"/>
+  </symbol>
+  <symbol id="gm" viewBox="0 0 64 64">
+    <g transform="rotate(12 32 32)">
+      <path d="M22 25a13 13 0 1 1 20 0l12-2c10 0 10 12 2 14l-13 1 9 12c4 8-6 14-12 8l-8-11-8 11c-6 6-16 0-12-8l9-12-13-1c-8-2-8-14 2-14Z" fill="#c77939" stroke="#ad5a29" stroke-width="2"/>
+      <path d="M13 24l3 4-4 4 3 5m35-13-3 4 4 4-3 5M16 45l5 1v4l5 2m22-7-5 1v4l-5 2M26 18q6 7 12 0" fill="none" stroke="#fff6df" stroke-width="2.5"/>
+      <circle cx="27" cy="13" r="2" fill="#503122"/><circle cx="37" cy="13" r="2" fill="#503122"/>
+      <circle cx="32" cy="32" r="3" fill="#df3538"/><circle cx="32" cy="40" r="3" fill="#066445"/>
+    </g>
+  </symbol>
+  <symbol id="gift" viewBox="0 0 80 72">
+    <g transform="translate(7 1) rotate(-9 32 35)">
+      <path d="M32 25C-7 23 17-10 32 25 51-10 69 24 32 25Z" fill="none" stroke="#d94338" stroke-width="6"/>
+      <rect x="8" y="28" width="48" height="37" rx="4" fill="#e8483e"/>
+      <path d="M8 35h48v7H8Z" fill="#c23730"/>
+      <rect x="4" y="23" width="56" height="14" rx="3" fill="#f46349"/>
+      <path d="M26 23h12v42H26Z" fill="#ffd574"/>
+      <rect x="22" y="19" width="20" height="7" rx="3" fill="#ffb936"/>
+    </g>
+    <use xlink:href="#spark" x="72" y="37"/><use xlink:href="#spark" x="9" y="12"/>
+  </symbol>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 410 76">
+  <!-- The ends meet when the browser repeats this piece of wire. -->
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff3ad" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ffc570" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bulb">
+      <circle cy="16" r="26" fill="url(#halo)"/>
+      <rect x="-5" y="-2" width="10" height="11" rx="2" fill="#082a25"/>
+      <path d="M-5 3h10" stroke="#537766" stroke-width="2"/>
+      <path d="M-5 8Q-10 14-4 23Q0 30 4 23Q10 14 5 8Z"/>
+      <path d="M-3 12q-2 4 1 8" fill="none" stroke="white" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path d="M0 -2Q205 58 410 -2" fill="none" stroke="#062923" stroke-width="3"/>
+  <use xlink:href="#bulb" transform="translate(29 6) rotate(14)" fill="#ff745e"/>
+  <use xlink:href="#bulb" transform="translate(87 18) rotate(8)" fill="#ffd55e"/>
+  <use xlink:href="#bulb" transform="translate(146 25) rotate(-6)" fill="#67dfbc"/>
+  <use xlink:href="#bulb" transform="translate(205 28) rotate(5)" fill="#ff8271"/>
+  <use xlink:href="#bulb" transform="translate(264 25) rotate(-10)" fill="#ffd55e"/>
+  <use xlink:href="#bulb" transform="translate(323 18) rotate(-7)" fill="#8ecdfd"/>
+  <use xlink:href="#bulb" transform="translate(381 6) rotate(-18)" fill="#ffe083"/>
+</svg>

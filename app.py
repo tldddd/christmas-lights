@@ -21,6 +21,7 @@ class App:
         # Both jobs use the SAME eight Light objects.
         self.player = None
         self.stop_signal = Event()
+        self.pattern_name = None
 
         # A lock lets one job take a turn. "with" gives the lock back
         # automatically, even when we return from inside the block.
@@ -52,6 +53,15 @@ class App:
             for light in self.lights:
                 snapshot.append(vars(light).copy())
             return snapshot
+
+    def get_status(self):
+        # Two phones can watch the same show. Tell both of them its name.
+        # Wait for any button press to finish before taking the snapshot.
+        with self.command_lock:
+            playing = None
+            if self.player is not None and self.player.is_alive():
+                playing = self.pattern_name
+            return {"lights": self.get_lights(), "playing": playing}
 
     def get_sequences(self):
         return self.sequences
@@ -116,6 +126,7 @@ class App:
 
             # target is the job. args holds the things we give to the job.
             # daemon=True means the player cannot keep the server alive.
+            self.pattern_name = seq.name
             self.player = Thread(target=self.run_sequence, args=(seq,), daemon=True)
             self.player.start()
             return seq

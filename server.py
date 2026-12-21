@@ -23,6 +23,12 @@ def get_lights():
     return jsonify(app.get_lights())
 
 
+# The new page asks for the lights and the pattern in one trip.
+@api.route("/api/status")
+def status():
+    return jsonify(app.get_status())
+
+
 # POST asks us to do something. For example, this turns on the candy canes:
 # {"id": 1, "state": true}
 @api.route("/static/lights", methods=["POST"])

@@ -67,6 +67,23 @@ class LightTests(unittest.TestCase):
         self.assertFalse(player.is_alive())
         self.assertEqual(self.states(), [False] + [True] * 7)
 
+    def test_two_phones_see_the_same_show(self):
+        # One phone sends commands. The other just watches the screen.
+        other = api.test_client()
+        self.phone.post("/static/sequences", json={"name": "One By One"})
+        status = other.get("/api/status").get_json()
+        self.assertEqual(status["playing"], "One By One")
+        self.assertEqual(len(status["lights"]), 8)
+
+        self.phone.post("/static/inorout")
+        self.assertEqual(other.get("/api/status").get_json()["playing"], "In or Out")
+
+        self.phone.post("/api/all-off")
+        status = other.get("/api/status").get_json()
+        self.assertIsNone(status["playing"])
+        for light in status["lights"]:
+            self.assertFalse(light["state"])
+
     def test_startup_then_game_then_all_off(self):
         # Ignore any startup.txt on the computer running this test.
         with patch("app.Path.exists", return_value=False):

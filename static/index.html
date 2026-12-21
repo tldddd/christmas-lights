@@ -3,45 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Christmas Lights</title>
-  <style>
-    body { font-family: sans-serif; margin: 1rem; }
-    ul { padding: 0; list-style: none; }
-    li { margin: 0.5rem 0; }
-    button { min-height: 44px; padding: 0 0.8rem; font-size: 1rem; }
-    [v-cloak] { display: none; }
-  </style>
+  <meta name="theme-color" content="#073d34">
+  <title>Christmas Lights · 30 Merton Crescent</title>
+  <link rel="stylesheet" href="/static/christmas.css">
 </head>
 <body>
-<div id="app" v-cloak>
-  <h1>30 Merton Crescent Christmas Lights!</h1>
-  <button @click="send('/api/all-off')">All Off</button>
-  <p role="alert" v-if="commandError">{{ commandError }}</p>
+<header class="sky">
+  <div class="snow"></div>
+  <div class="garland"></div>
+  <h1>Christmas Lights</h1>
+  <p>30 Merton Crescent</p>
+</header>
 
-  <h2>Lights</h2>
-  <p v-if="!connected">Waiting for the Pi. Light states are unknown.</p>
-  <ul>
-    <!-- Vue makes one row of buttons for each light the Pi sends us. -->
-    <li v-for="light in lights" :key="light.id">
-      <button @click="setLight(light, true)">On</button>
-      <button @click="setLight(light, false)">Off</button>
-      <strong v-if="connected">{{ light.state ? 'On' : 'Off' }}</strong>
-      {{ light.name }}
-    </li>
-  </ul>
+<main id="app" v-cloak>
+  <p class="alert" role="alert" v-if="commandError">{{ commandError }}</p>
 
-  <h2>Sequences</h2>
-  <ul>
-    <li v-for="sequence in sequences" :key="sequence.name">
-      <button @click="send('/static/sequences', { name: sequence.name })">Start</button>
-      {{ sequence.name }}
-    </li>
-  </ul>
+  <section class="panel lights">
+    <div class="heading">
+      <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#bulb"/></svg>
+      <h2>Lights</h2>
+      <span class="count" v-if="connected">{{ onCount }} of {{ lights.length }} on</span>
+      <button class="all-off" @click="send('/api/all-off')">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#power"/></svg>
+        All Off
+      </button>
+    </div>
+    <p v-if="!connected" role="status">Waiting for the Pi. Light states are unknown.</p>
 
-  <h2>Games</h2>
-  <button @click="send('/static/inorout')">Start</button>
-  In or out
-</div>
+    <!-- Repeat this row once for each relay. Each picture has a matching CSV code. -->
+    <ul>
+      <li class="light" v-for="light in lights" :key="light.id">
+        <svg class="decoration" aria-hidden="true">
+          <use :href="'/static/decorations.svg#' + light.seq_code"/>
+        </svg>
+        <span :id="'light-' + light.id">{{ labels[light.seq_code] || light.name }}</span>
+
+        <!-- Even if a light is already on, tapping On stops the sequence. -->
+        <div class="switch" role="group" :aria-labelledby="'light-' + light.id">
+          <button class="on" :aria-pressed="connected && light.state" @click="setLight(light, true)">On</button>
+          <button :aria-pressed="connected && !light.state" @click="setLight(light, false)">Off</button>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="shows">
+    <section class="panel sequences">
+      <div class="heading">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#waves"/></svg>
+        <h2>Sequences</h2>
+      </div>
+      <p role="status" v-if="!sequences">Loading sequences…</p>
+      <ul>
+        <li v-for="sequence in sequences" :key="sequence">
+          <button class="start" :class="{active: playing === sequence}"
+                  :aria-label="playLabel(sequence)"
+                  @click="send('/static/sequences', { name: sequence })">
+            <svg class="icon pattern" aria-hidden="true">
+              <use :href="'/static/controls.svg#' + (patterns[sequence] || 'waves')"/>
+            </svg>
+            <span>{{ sequence }}</span>
+            <small v-if="playing === sequence">Playing</small>
+            <span class="play">
+              <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <button class="panel game start" :class="{active: playing === 'In or Out'}"
+            :aria-label="playLabel('In or Out')" @click="send('/static/inorout')">
+      <svg class="gift" aria-hidden="true"><use href="/static/decorations.svg#gift"/></svg>
+      <span><b>Game</b>In or Out</span>
+      <small v-if="playing === 'In or Out'">Playing</small>
+      <span class="play">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
+      </span>
+    </button>
+  </div>
+</main>
 
 <!-- Vue draws the buttons. Axios sends messages to the Pi. -->
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
@@ -54,42 +95,80 @@
       return {
         lights: [],
         sequences: null,
+        playing: null,
         connected: false,
-        commandError: ''
+        commandError: '',
+        // Short names fit on a phone. The original names stay on the Pi.
+        labels: {
+          ws: 'Waving Santa', hh: 'Ho Ho Ho Train',
+          fs: 'Izzy’s Santa', gm: 'Olly’s Gingerbread Man'
+        },
+        // The order here is the order of the buttons on the page.
+        patterns: {
+          'All On': 'sun',
+          'All Flash': 'flash',
+          'All Flash Faster': 'fast-flash',
+          'One At A Time': 'single',
+          'One At A Time Faster': 'fast-single',
+          'One By One': 'steps'
+        }
+      }
+    },
+    computed: {
+      onCount() {
+        return this.lights.filter(light => light.state).length
       }
     },
     methods: {
+      playLabel(name) {
+        if (this.playing === name) return 'Playing ' + name + '. Restart'
+        return 'Start ' + name
+      },
       setLight(light, state) {
-        // A leading slash makes the address work from either bookmark.
         this.send('/static/lights', { id: light.id, state: state })
       },
       async send(address, details) {
         try {
           await axios.post(address, details)
           this.commandError = ''
+          // Check straight away so the buttons respond quickly.
+          this.refresh()
         } catch {
           this.commandError = 'Could not confirm that command. Check the lights and try again.'
         }
       },
+      async loadPatterns() {
+        const reply = await axios.get('/static/sequences')
+        const files = reply.data.map(pattern => pattern.name)
+        const names = Object.keys(this.patterns).filter(name => files.includes(name))
+        // Include any new CSV files too. Our All Off button covers all eight relays.
+        for (const name of files) {
+          if (name !== 'All Off' && !names.includes(name)) names.push(name)
+        }
+        this.sequences = names
+      },
       async refresh() {
+        // Don't let an older reply replace a newer one.
+        clearTimeout(this.timer)
+        if (this.checking) {
+          this.checkAgain = true
+          return
+        }
+        this.checking = true
         try {
-          // A pattern or another phone might have changed the lights.
-          const reply = await axios.get('/static/lights')
-          this.lights = reply.data
+          const reply = await axios.get('/api/status')
+          this.lights = reply.data.lights
+          this.playing = reply.data.playing
           this.connected = true
-
-          // Only fetch the pattern list once. The old All Off CSV covers
-          // six lights, so we use the eight-light button above instead.
-          if (this.sequences === null) {
-            const patterns = await axios.get('/static/sequences')
-            this.sequences = patterns.data.filter(pattern => pattern.name !== 'All Off')
-          }
+          if (this.sequences === null) await this.loadPatterns()
         } catch {
           this.connected = false
+          this.playing = null
         }
-
-        // Wait until the last reply arrives before starting another timer.
-        setTimeout(this.refresh, 1000)
+        this.checking = false
+        // A pattern or another phone might have changed the lights.
+        this.timer = setTimeout(this.refresh, this.checkAgain ? 0 : 1000)
+        this.checkAgain = false
       }
     },
     mounted() {
