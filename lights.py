@@ -14,14 +14,14 @@ class Light:
 # Each line gives the name, relay number, physical pin and CSV code.
 def load_lights() -> list[Light]:
     lights = [
-        Light("Candy Canes", 1, 7, "cc"),
-        Light("Motorbike Santa", 2, 11, "ms"),
-        Light("Waving Santa saying (ho ho ho!!!!!!!)", 3, 12, "ws"),
-        Light("Ho Ho Ho train", 4, 13, "hh"),
-        Light("Dangling Lights", 5, 15, "li"),
-        Light("FAT ( MADE BY IZZY) santa", 6, 16, "fs"),
-        Light("Snowman", 7, 18, "sm"),
-        Light(" Big fat OLLY gingerbread man", 8, 22, "gm"),
+        Light("Christmas Tree", 1, 7, "tree"),
+        Light("Present", 2, 11, "present"),
+        Light("Ho Ho Ho Train", 3, 12, "train"),
+        Light("Dangly Lights", 4, 13, "dangly"),
+        Light("Ladder", 5, 15, "ladder"),
+        Light("Candy Cane", 6, 16, "candy"),
+        Light("Snowman", 7, 18, "snowman"),
+        Light("Holly", 8, 22, "holly"),
     ]
 
     return lights
@@ -29,8 +29,9 @@ def load_lights() -> list[Light]:
 
 def setup_pins(lights: list[Light]):
     for light in lights:
-        GPIO.setup(light.pin, GPIO.OUT)
-        on(light)
+        # Start LOW so a night-time restart doesn't flash the lights.
+        GPIO.setup(light.pin, GPIO.OUT, initial=GPIO.LOW)
+        light.state = False
 
 
 def on(light: Light):

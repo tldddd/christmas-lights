@@ -36,7 +36,7 @@
         <svg class="decoration" aria-hidden="true">
           <use :href="'/static/decorations.svg#' + light.seq_code"/>
         </svg>
-        <span :id="'light-' + light.id">{{ labels[light.seq_code] || light.name }}</span>
+        <span :id="'light-' + light.id">{{ light.name }}</span>
 
         <!-- Even if a light is already on, tapping On stops the sequence. -->
         <div class="switch" role="group" :aria-labelledby="'light-' + light.id">
@@ -98,11 +98,6 @@
         playing: null,
         connected: false,
         commandError: '',
-        // Short names fit on a phone. The original names stay on the Pi.
-        labels: {
-          ws: 'Waving Santa', hh: 'Ho Ho Ho Train',
-          fs: 'Izzy’s Santa', gm: 'Olly’s Gingerbread Man'
-        },
         // The order here is the order of the buttons on the page.
         patterns: {
           'All On': 'sun',

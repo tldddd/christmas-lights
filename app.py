@@ -1,10 +1,17 @@
 import os
+from datetime import datetime, time
 from pathlib import Path
 from threading import Event, Lock, Thread
+from time import sleep
 
 from games import inorout
 from lights import load_lights, off, on, setup_gpio, setup_pins
 from sequences import Sequence, load_sequences
+
+
+# These are times on the Pi's own 24-hour clock.
+LIGHTS_ON = time(15, 30)
+LIGHTS_OFF = time(22, 30)
 
 
 class App:
@@ -22,28 +29,70 @@ class App:
         self.player = None
         self.stop_signal = Event()
         self.pattern_name = None
+        self.evening = None  # We haven't looked at the clock yet.
 
         # A lock lets one job take a turn. "with" gives the lock back
         # automatically, even when we return from inside the block.
         self.command_lock = Lock()  # Two phones might tap buttons at once.
         self.lights_lock = Lock()   # Read a whole row after it has finished.
 
-    def start_configured_sequence(self):
-        # A name in startup.txt wins over the name in the Pi's service.
-        # An empty file means we want to choose a pattern ourselves.
-        config = Path(__file__).with_name("startup.txt")
-        if config.exists():
-            name = config.read_text(encoding="utf-8").strip()
-        else:
-            name = os.environ.get("STARTUP_SEQUENCE", "")
+    def start_schedule(self):
+        # Check straight away, even if the Pi starts halfway through a show.
+        self.check_schedule(datetime.now())
+        Thread(target=self.watch_clock, daemon=True).start()
 
-        if not name:
+    def watch_clock(self):
+        while True:
+            now = datetime.now()
+            try:
+                self.check_schedule(now)
+            except (OSError, RuntimeError) as error:
+                # If a pin fails, keep the clock running and try again.
+                print(f"Schedule could not switch the lights: {error}")
+
+            # For example, at 15:29:45 sleep for 15 seconds.
+            # The phone and player can keep working while we wait.
+            sleep(60 - now.second)
+
+    def check_schedule(self, now):
+        # Include 15:30, but stop as soon as the clock reaches 22:30.
+        evening = LIGHTS_ON <= now.time() < LIGHTS_OFF
+
+        # Only act when we cross a boundary. If someone presses All Off
+        # at 19:00, the clock mustn't turn the lights back on at 19:01.
+        if evening == self.evening:
             return
 
-        for seq in self.sequences:
-            if seq.name == name and seq.rows:
-                return self.start_seq_direct(seq)
-        print(f"Startup sequence {name!r} missing or empty. Manual control available.")
+        if evening:
+            self.start_configured_sequence()
+        else:
+            self.all_off()
+        self.evening = evening
+
+    def start_configured_sequence(self):
+        # A name in startup.txt wins over the name in the Pi's service.
+        config = Path(__file__).with_name("startup.txt")
+        name = os.environ.get("STARTUP_SEQUENCE", "One By One")
+        try:
+            if config.exists():
+                name = config.read_text(encoding="utf-8").strip()
+        except (OSError, UnicodeError) as error:
+            # Keep the clock running so we can still switch off tonight.
+            print(f"Could not read startup.txt. Using {name!r}. {error}")
+
+        # Use exactly the same pattern as the Start button on the phone.
+        if name:
+            pattern = self.start_seq(name)
+            if pattern is None:
+                print(f"Startup sequence {name!r} missing or empty. Manual control available.")
+            return pattern
+
+        # An empty startup.txt requests steady lights without a pattern.
+        with self.command_lock:
+            self.stop_current_seq()
+            with self.lights_lock:
+                for light in self.lights:
+                    on(light)
 
     def get_lights(self):
         # Take a snapshot, like a photo of the eight switches.
@@ -93,19 +142,13 @@ class App:
         with self.command_lock:
             self.stop_current_seq()
             with self.lights_lock:
-                # Visit every relay, even ones missing from the CSV files.
+                # Visit all eight relays no matter which pattern was playing.
                 for light in self.lights:
                     off(light)
 
     def game_inorout(self):
-        # The game chooses from just these five decorations.
-        lights_in_play = []
-        for light in self.lights:
-            if light.seq_code in ["cc", "ws", "hh", "li", "sm"]:
-                lights_in_play.append(light)
-
-        # The game makes its own rows. We can play them just like a CSV.
-        game = inorout(lights_in_play, 50)
+        # Every decoration joins the game. Each round picks one to go dark.
+        game = inorout(self.lights, 50)
         return self.start_seq_direct(game)
 
     def start_seq(self, name):

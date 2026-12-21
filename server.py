@@ -29,7 +29,7 @@ def status():
     return jsonify(app.get_status())
 
 
-# POST asks us to do something. For example, this turns on the candy canes:
+# POST asks us to do something. For example, this turns on the Christmas tree:
 # {"id": 1, "state": true}
 @api.route("/static/lights", methods=["POST"])
 def set_light():
@@ -85,5 +85,5 @@ def get_json(obj):
 
 # Run these lines when we start server.py, but skip them during tests.
 if __name__ == "__main__":
-    app.start_configured_sequence()
+    app.start_schedule()
     api.run(host="0.0.0.0", port=5000)

@@ -3,6 +3,7 @@
 import os
 import sys
 import unittest
+from datetime import datetime
 from threading import Event
 from unittest.mock import patch
 
@@ -14,6 +15,7 @@ import RPifake.GPIO
 sys.modules["RPi"] = RPifake
 sys.modules["RPi.GPIO"] = RPifake.GPIO
 
+from app import App
 from games import set_all_row
 from sequences import Sequence
 from server import api, app
@@ -35,8 +37,50 @@ class LightTests(unittest.TestCase):
                 self.assertEqual(home.status_code, 200)
                 self.assertEqual(home.data, bookmark.data)
 
+    def test_relay_map(self):
+        lights = self.phone.get("/static/lights").get_json()
+        self.assertEqual([light["id"] for light in lights], list(range(1, 9)))
+        self.assertEqual([light["pin"] for light in lights], [7, 11, 12, 13, 15, 16, 18, 22])
+        self.assertEqual([light["name"] for light in lights], [
+            "Christmas Tree", "Present", "Ho Ho Ho Train", "Dangly Lights",
+            "Ladder", "Candy Cane", "Snowman", "Holly",
+        ])
+
+    def test_every_pattern_includes_every_light(self):
+        # Record which relay numbers are on for each step.
+        patterns = {}
+        for pattern in app.get_sequences():
+            steps = []
+            for row in pattern.rows:
+                self.assertEqual([step.light for step in row.values], app.lights)
+                steps.append([step.light.id for step in row.values if step.state])
+            patterns[pattern.name] = steps
+
+        all_eight = list(range(1, 9))
+        self.assertEqual(patterns["All On"], [all_eight])
+        self.assertEqual(patterns["All Off"], [[]])
+        self.assertEqual(patterns["All Flash"], [all_eight, []])
+        self.assertEqual(patterns["All Flash Faster"], [all_eight, []] * 9)
+
+        # A running light visits each relay exactly once per lap.
+        single = [[number] for number in all_eight]
+        self.assertEqual(patterns["One At A Time"], single)
+        self.assertEqual(patterns["One At A Time Faster"], single)
+
+        # Build up to all eight, then remove the lights one at a time.
+        adding = [all_eight[:i] for i in range(8)]
+        removing = [all_eight[i:] for i in range(8)]
+        self.assertEqual(patterns["One By One"], adding + removing)
+
+    def test_game_uses_every_light(self):
+        game = app.game_inorout()
+        for row in game.rows:
+            self.assertEqual([step.light for step in row.values], app.lights)
+        self.assertTrue(all(step.state for step in game.rows[0].values))
+        self.assertFalse(any(step.state for step in game.rows[1].values))
+
     def test_all_off(self):
-        # Turn all eight on, including the two missing from the CSV files.
+        # Turn all eight on before trying the All Off button.
         for number in range(1, 9):
             self.phone.post("/static/lights", json={"id": number, "state": True})
         self.assertEqual(self.states(), [True] * 8)
@@ -98,3 +142,78 @@ class LightTests(unittest.TestCase):
         self.phone.post("/api/all-off")
         self.assertFalse(game_player.is_alive())
         self.assertEqual(self.states(), [False] * 8)
+
+
+class ScheduleTests(unittest.TestCase):
+    def setUp(self):
+        # Give each test its own clock and pretend lights.
+        self.controller = App()
+        self.addCleanup(self.controller.all_off)
+        no_file = patch("app.Path.exists", return_value=False)
+        no_file.start()
+        self.addCleanup(no_file.stop)
+        service = patch.dict(os.environ, STARTUP_SEQUENCE="One By One")
+        service.start()
+        self.addCleanup(service.stop)
+
+    def at(self, hour, minute, day=1):
+        # Move the pretend clock forward without waiting until Christmas.
+        self.controller.check_schedule(datetime(2026, 12, day, hour, minute))
+
+    def assert_all_off(self):
+        self.assertIsNone(self.controller.player)
+        for light in self.controller.get_lights():
+            self.assertFalse(light["state"])
+
+    def test_full_day_and_next_afternoon(self):
+        self.at(15, 29)
+        self.assert_all_off()
+        self.at(15, 30)
+        self.assertEqual(self.controller.get_status()["playing"], "One By One")
+        # A minute later the same player should still be running.
+        first = self.controller.player
+        self.at(15, 31)
+        self.assertIs(self.controller.player, first)
+
+        # The clock should let a game keep playing until closing time.
+        self.controller.game_inorout()
+        game = self.controller.player
+        self.at(22, 29)
+        self.assertIs(self.controller.player, game)
+        self.at(22, 30)
+        self.assertFalse(game.is_alive())
+        self.assert_all_off()
+        self.at(0, 0, day=2)
+        self.assert_all_off()
+        self.at(15, 30, day=2)
+        self.assertEqual(self.controller.get_status()["playing"], "One By One")
+
+    def test_restart_during_show_and_manual_override(self):
+        self.at(19, 15)
+        self.assertEqual(self.controller.get_status()["playing"], "One By One")
+        self.controller.all_off()
+        self.at(19, 16)
+        self.assert_all_off()
+        self.controller.set_light(8, True)
+        self.at(22, 30)
+        self.assert_all_off()
+
+    def test_night_restart_never_sends_high(self):
+        with patch.object(RPifake.GPIO, "setup") as setup:
+            with patch.object(RPifake.GPIO, "output") as output:
+                night = App()
+                night.check_schedule(datetime(2026, 12, 1, 23, 10))
+                for light in night.lights:
+                    setup.assert_any_call(light.pin, RPifake.GPIO.OUT, initial=RPifake.GPIO.LOW)
+                for call in output.call_args_list:
+                    self.assertEqual(call.args[1], RPifake.GPIO.LOW)
+
+    def test_empty_startup_file_gives_steady_lights(self):
+        with patch("app.Path.exists", return_value=True):
+            with patch("app.Path.read_text", return_value=""):
+                self.at(15, 30)
+        self.assertIsNone(self.controller.player)
+        for light in self.controller.get_lights():
+            self.assertTrue(light["state"])
+        self.at(22, 30)
+        self.assert_all_off()

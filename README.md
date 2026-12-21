@@ -5,9 +5,49 @@ The old `/static/index.html` bookmark works too. The phone checks about
 once a second for the last signal sent to each relay. A quick flash can
 happen between checks. The Pi has no sensor to tell if a bulb lit up.
 
+## Daily schedule
+
+The Pi uses its own local clock. Run `date` on the Pi to check the time.
+
+- **15:30** starts One By One. All eight lights join in.
+- **22:30** stops any pattern or game and turns all eight lights off.
+
+The web page works all day. Manual changes last until the next scheduled
+switch or a service restart. For example, tapping All Off at 19:00 ends
+the show early. Restarting at 19:00 starts it again. Restarting at 23:00
+leaves all eight lights off.
+
+The clock runs inside the existing service, even with no phones connected.
+No extra cron job or systemd timer is needed. To change the hours, edit
+`LIGHTS_ON` and `LIGHTS_OFF` in `app.py` and restart the service.
+Keep both times on the same day, with the start before the end.
+
+## Relay map
+
+| Relay | Physical pin | Decoration | CSV column |
+| --- | --- | --- | --- |
+| 1 | 7 | Christmas Tree | `tree` |
+| 2 | 11 | Present | `present` |
+| 3 | 12 | Ho Ho Ho Train | `train` |
+| 4 | 13 | Dangly Lights | `dangly` |
+| 5 | 15 | Ladder | `ladder` |
+| 6 | 16 | Candy Cane | `candy` |
+| 7 | 18 | Snowman | `snowman` |
+| 8 | 22 | Holly | `holly` |
+
+One By One starts with all the lights off. Each second another light
+joins in, from Christmas Tree through Holly. Then the lights switch off
+in the same order. One At A Time lights just one decoration at a time.
+All eight decorations are also in the In or Out game.
+
+To make your own pattern, copy a CSV in `sequences/`. Use the column
+names above, even for older patterns you want to keep. Each row gives
+the time in seconds and a TRUE or FALSE for each decoration. A missing
+column leaves that decoration off.
+
 ## Follow the All Off button
 
-Try a prediction first. One By One uses six lights. If it's playing and
+Try a prediction first. If One By One is playing and
 you tap **All Off**, how many lights get an off signal?
 
 1. In `static/index.html`, find **All Off**. A tap sends a POST message to
@@ -44,8 +84,7 @@ pgrep -af 'server.py|christmas-lights'
 
 Comment out any matching boot entry with `crontab -e` or `sudo crontab -e`
 as appropriate. Stop the old controller before starting another copy.
-The service drives all eight pins HIGH at startup. One By One changes only
-channels 1, 2, 3, 4, 5 and 7. Channels 6 and 8 stay HIGH.
+The service sets all eight pins LOW before checking the time.
 
 ```sh
 cd ~/christmas-lights
@@ -65,9 +104,9 @@ at boot without a desktop login. After the next reboot check
 Open `http://raspberrypi.local:5000/` using the Pi's actual
 hostname or IP. Playback works offline. Loading the page needs internet.
 
-The service starts One By One on every restart. To override it, put the
-exact CSV name without its extension in `~/christmas-lights/startup.txt`
-and restart the service. An empty file disables automatic playback.
+To choose another evening pattern, put the exact CSV name without its
+extension in `~/christmas-lights/startup.txt`. The Pi reads it when the
+show starts. An empty file gives steady lights during the scheduled hours.
 Manual relay control interrupts playback.
 
 ## Update from a phone

@@ -57,23 +57,18 @@ def to_row(csv_row: dict[str, str], lights: list[Light]) -> Row:
     row = Row()
     row.time = float(csv_row["time"])
 
-    for key, value in csv_row.items():
-        if key == "time":
-            continue
+    # Visit every relay on every row. Look up each column by its name
+    # so the CSV still works if we move the columns around.
+    for light in lights:
+        step = SequenceValue()
+        step.light = light
 
-        seq_value = SequenceValue()
+        # If a column is missing, turn that light off. Otherwise a light
+        # from the previous pattern could get left on for the whole show.
+        value = csv_row.get(light.seq_code)
+        if value:
+            step.state = value.strip().lower() == "true"
 
-        if value.lower() == "true":
-            seq_value.state = True
-
-        light = [l for l in lights if l.seq_code == key]
-        
-        if len(light) > 0:
-            light = light[0]
-        else:
-            continue
-        
-        seq_value.light = light
-        row.values.append(seq_value)
+        row.values.append(step)
 
     return row
