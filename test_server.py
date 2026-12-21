@@ -6,6 +6,7 @@ import unittest
 from datetime import datetime
 from threading import Event
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 # Put the pretend Pi in place BEFORE importing server. The server sets
 # up all eight pins as soon as we import it.
@@ -45,6 +46,19 @@ class LightTests(unittest.TestCase):
             "Christmas Tree", "Present", "Ho Ho Ho Train", "Dangly Lights",
             "Ladder", "Candy Cane", "Snowman", "Holly",
         ])
+
+    def test_decoration_images(self):
+        # Check that every name sent to the phone has its own picture.
+        lights = self.phone.get("/api/status").get_json()["lights"]
+        names = [light["seq_code"] for light in lights]
+        self.assertEqual(len(set(names)), 8)
+        for name in names + ["gift", "trophy"]:
+            with self.phone.get(f"/static/decorations/{name}.svg") as image:
+                self.assertEqual(image.status_code, 200, name)
+                self.assertEqual(image.mimetype, "image/svg+xml")
+                drawing = ElementTree.fromstring(image.data)
+                self.assertEqual(drawing.tag, "{http://www.w3.org/2000/svg}svg")
+                self.assertIn("viewBox", drawing.attrib)
 
     def test_every_pattern_includes_every_light(self):
         # Record which relay numbers are on for each step.

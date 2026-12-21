@@ -33,9 +33,9 @@
     <!-- Repeat this row once for each relay. Each picture has a matching CSV code. -->
     <ul>
       <li class="light" v-for="light in lights" :key="light.id">
-        <svg class="decoration" aria-hidden="true">
-          <use :href="'/static/decorations.svg#' + light.seq_code"/>
-        </svg>
+        <!-- A separate image for each light means the phone can't mix up
+             the new names with an older, saved set of icons. -->
+        <img class="decoration" :src="iconFor(light)" alt="">
         <span :id="'light-' + light.id">{{ light.name }}</span>
 
         <!-- Even if a light is already on, tapping On stops the sequence. -->
@@ -74,7 +74,7 @@
 
     <button class="panel game start" :class="{active: playing === 'In or Out'}"
             :aria-label="playLabel('In or Out')" @click="send('/static/inorout')">
-      <svg class="gift" aria-hidden="true"><use href="/static/decorations.svg#gift"/></svg>
+      <img class="gift" src="/static/decorations/gift.svg" alt="">
       <span><b>Game</b>In or Out</span>
       <small v-if="playing === 'In or Out'">Playing</small>
       <span class="play">
@@ -86,7 +86,7 @@
       <button class="game start" :class="{active: standing}"
               :aria-label="playLabel('Last Light Standing')"
               @click="startStanding">
-        <svg class="gift" aria-hidden="true"><use href="/static/decorations.svg#trophy"/></svg>
+        <img class="gift" src="/static/decorations/trophy.svg" alt="">
         <span><b>{{ standing ? 'Playing' : 'Game' }}</b>Last Light Standing</span>
         <span class="play">
           <svg class="icon" aria-hidden="true">
@@ -105,7 +105,7 @@
         <ul class="players">
           <li v-for="light in lights" :key="light.id"
               :class="{out: !contenders.includes(light.id), won: winner === light}">
-            <svg aria-hidden="true"><use :href="'/static/decorations.svg#' + light.seq_code"/></svg>
+            <img :src="iconFor(light)" alt="">
             {{ light.name }}
           </li>
         </ul>
@@ -156,6 +156,10 @@
       }
     },
     methods: {
+      iconFor(light) {
+        // For example, the CSV column "tree" matches the file tree.svg.
+        return '/static/decorations/' + light.seq_code + '.svg'
+      },
       startStanding() {
         // Only scroll on the phone that started the game.
         this.showScores = true

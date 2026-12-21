@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+  <defs>
+    <g id="wheel">
+      <circle r="10" fill="#233d40"/><circle r="5.5" fill="#abc4c5"/><circle r="2" fill="#faf7ef"/>
+    </g>
+  </defs>
+    <rect x="7" y="16" width="25" height="32" rx="3" fill="#16835c"/>
+    <path d="M12 21h14v12H12z" fill="#ffe294"/>
+    <path d="M5 17v-6h29v6M40 31l-3-14h14l-3 14" fill="#cc3531"/>
+    <rect x="28" y="28" width="27" height="17" rx="4" fill="#ef5244"/>
+    <path d="M3 43h53l6 8H3Z" fill="#ffb736"/>
+    <circle cx="54" cy="33" r="4" fill="#ffdb79"/>
+    <use xlink:href="#wheel" x="17" y="49"/><use xlink:href="#wheel" transform="translate(43 50) scale(.78)"/>
+    <g fill="#a7c8c3"><circle cx="43" cy="11" r="3"/><circle cx="51" cy="6" r="4"/></g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 72">
+  <defs>
+    <path id="spark" d="M0-7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7" fill="#ffbe38"/>
+  </defs>
+    <path d="M25 16H10q0 20 19 20m26-20h15q0 20-19 20" fill="none" stroke="#de8920" stroke-width="5" stroke-linejoin="round"/>
+    <path fill="#ea9220" d="M34 39h12v12l9 7H25l9-7Z"/>
+    <path fill="#ffbd31" d="M20 9h40v11c0 16-9 26-20 26S20 36 20 20Z"/>
+    <path fill="#ffda60" d="M24 10h16v34q-16-5-16-25Z"/>
+    <rect x="17" y="6" width="46" height="7" rx="3" fill="#f9a521"/>
+    <path fill="#fffbea" d="m40 15 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z"/>
+    <rect x="21" y="56" width="38" height="11" rx="3" fill="#126047"/>
+    <rect x="31" y="59" width="18" height="5" rx="1" fill="#ffd355"/>
+    <use xlink:href="#spark" x="11" y="46"/><use xlink:href="#spark" x="68" y="41"/>
+</svg>

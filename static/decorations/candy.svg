@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64">
+    <g transform="rotate(25 32 32)" fill="none" stroke-width="12">
+      <path d="M17 21a12 12 0 1 1 24 0v36" stroke="#e93839" stroke-linecap="round"/>
+      <path d="M17 21a12 12 0 1 1 24 0v36" stroke="#ffebc7" stroke-dasharray="6 12" stroke-dashoffset="-4"/>
+    </g>
+    <path d="M39 36q-19-13-16 3 1 6 15 0 17 10 16 0 2-14-15-3" fill="#168456"/>
+    <circle cx="39" cy="37" r="5" fill="#0a6749"/>
+</svg>
