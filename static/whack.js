@@ -38,6 +38,7 @@ function makeBoard(lights) {
     button.onclick = event => {
       if (event.detail && pressedTurn !== turnKey()) return
       if (!canTap()) return
+      showTap(button)
       request('tap', { game: game.id, turn: game.turn, light: light.id })
     }
     board.append(button)

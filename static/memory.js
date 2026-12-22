@@ -48,6 +48,7 @@ function makeBoard(lights) {
       // Number them so even quick taps arrive in the right order.
       const index = game.count + messages.length
       if (index >= game.round) return
+      showTap(tile)
       messages.push({ command: 'tap', game: game.id, round: game.round, index, light: light.id })
       check()
     }

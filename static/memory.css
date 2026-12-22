@@ -84,7 +84,6 @@
 #clock { min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; font-size: 20px; }
 .memory .tile:disabled { color: var(--evergreen); opacity: 1; -webkit-text-fill-color: currentColor; }
 .memory .tile:enabled { cursor: pointer; }
-.memory .tile:enabled:active { background: #fff2bc; border-color: #efa619; }
 .memory .tile:disabled:active { transform: none; }
 @media (max-height: 620px) {
   .memory .welcome { padding-block: 13px; }
