@@ -8,6 +8,37 @@ happen between checks. The Pi has no sensor to tell if a bulb lit up.
 Choose a nickname on your first visit. The browser remembers it for this
 address. Tap your name on the home page or in the Memory lobby to change it.
 
+## Jingle Bells
+
+On the home page, tap **Play show** under **Music & lights**. Keep the page
+open and the phone volume up. Another phone can choose **Join audio** at
+any point. **Mute this phone** leaves the other listeners and the lights
+alone. **Stop show** ends it for everyone.
+
+The Pi stops the old pattern and remembers the eight switch positions.
+After the song or **Stop show**, it restores those positions as steady
+lights. To run a pattern again, tap its name. Manual controls, games
+and the daily schedule can take over immediately.
+
+The tune is James Lord Pierpont’s public-domain *Jingle Bells* (1857).
+This project includes a new royalty-free instrumental rendition made
+from synthesized sounds, without third-party recordings or samples.
+Both files live in `static/music` on the Pi.
+
+- `jingle-bells.mp3` runs for 74 seconds at 120 beats per minute.
+- `Jingle Bells.csv` uses the same eight columns and row durations as
+  the regular patterns. Its 114 rows include chases, pairs and groups.
+
+The phone loads the whole song before asking the Pi to start. The Pi
+gives it a 1.5-second lead and times each row from the same starting
+point. The phone estimates the Wi-Fi delay and checks its playback
+position during the show. Phone speakers usually have less delay than
+Bluetooth speakers. No speaker or audio package is needed on the Pi.
+
+**Try a prediction.** A beat lasts half a second. How many beats will
+a row with a time of 1.5 hold? If you edit the CSV, keep the total at
+74 seconds so the lights and music finish together.
+
 ## Christmas Light Memory
 
 Open **Light Memory** on each phone or tablet before you start. One player
@@ -142,7 +173,7 @@ keep playing while we turned off the lights? Look at the loop in
 
 ## Try it without switching any real lights
 
-With Flask installed, run `python3 -m unittest -v test_server test_memory` in this
+With Flask installed, run `python3 -m unittest -v test_server test_memory test_music` in this
 folder. The tests use a pretend Pi. Look for `test_all_off` in
 `test_server.py` to see how Python checks the signals on all eight pins.
 

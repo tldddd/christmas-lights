@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#073d34">
+  <link rel="icon" href="/static/decorations/tree.svg">
   <title>Christmas Lights · 30 Merton Crescent</title>
   <link rel="stylesheet" href="/static/christmas.css">
   <link rel="stylesheet" href="/static/standing.css">
@@ -52,6 +53,24 @@
   </section>
 
   <div class="shows">
+    <section class="panel concert" aria-label="Music and lights">
+      <div class="song">
+        <img src="/static/decorations/bells.svg" alt="">
+        <div><b>Music &amp; lights</b><h2>Jingle Bells</h2></div>
+        <span>{{ songTime }}</span>
+      </div>
+      <progress v-if="music" :value="Math.max(0, music.elapsed)" :max="music.duration" aria-label="Song progress"></progress>
+      <p>{{ listening ? 'Playing on this device. Keep this page open.' : 'Watch the house with sound on your phone.' }}</p>
+      <div class="song-actions">
+        <button v-if="!listening" @click="listen" :disabled="loadingSong || !connected">
+          {{ loadingSong ? 'Loading…' : music ? 'Join audio' : 'Play show' }}
+        </button>
+        <button v-else @click="muteSong">Mute this phone</button>
+        <button v-if="music" class="stop-show" @click="endSong" :disabled="loadingSong">Stop show</button>
+      </div>
+      <p v-if="songError" role="alert">{{ songError }}</p>
+    </section>
+
     <section class="panel sequences">
       <div class="heading">
         <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#waves"/></svg>
@@ -176,6 +195,7 @@
   </dialog>
 </main>
 
+<script src="/static/music.js"></script>
 <!-- Vue draws the buttons. Axios sends messages to the Pi. -->
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
@@ -183,6 +203,7 @@
   axios.defaults.timeout = 5000
 
   Vue.createApp({
+    mixins: [musicShow],
     data() {
       return {
         lights: [],
@@ -316,8 +337,10 @@
         clearTimeout(this.timer)
         const check = ++this.checkNumber
         try {
+          const sent = performance.now()
           const reply = await axios.get('/api/status')
           if (check !== this.checkNumber) return
+          this.syncSong(reply.data.music, performance.now() - sent)
           this.lights = reply.data.lights
           this.playing = reply.data.playing
           this.updateStanding(reply.data.contenders)
@@ -333,11 +356,12 @@
         if (check !== this.checkNumber) return
         // A pattern or another phone might have changed the lights.
         // Check more often during the short game to catch the flashes.
-        const delay = this.connected && this.standing ? 200 : 1000
+        const delay = this.connected && (this.standing || this.music) ? 200 : 1000
         this.timer = setTimeout(this.refresh, delay)
       }
     },
     mounted() {
+      window.addEventListener('pagehide', this.muteSong)
       this.refresh()
     }
   }).mount('#app')

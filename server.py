@@ -88,6 +88,21 @@ def start_last_light_standing():
     return jsonify(ok=True)
 
 
+@api.route("/api/music/start", methods=["POST"])
+def start_music():
+    app.start_music()
+    return status()
+
+
+@api.route("/api/music/stop", methods=["POST"])
+def stop_music():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("id"), str):
+        return jsonify(error="Choose a music show."), 400
+    app.stop_music(data["id"])
+    return status()
+
+
 # Game commands return the same scoreboard as a normal status check.
 # This lets the phone show the result without waiting for its next check.
 @api.route("/api/whack/start", methods=["POST"])

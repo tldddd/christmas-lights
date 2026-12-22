@@ -358,3 +358,34 @@ li + li { border-top: 1px solid var(--line); }
 .nickname input:focus { outline: 2px solid var(--green); }
 .nickname button { margin-top: 16px; background: var(--green); color: white; font-weight: 900; }
 .nickname button:disabled { opacity: .55; cursor: default; }
+
+.concert {
+  background: #0b4a3e;
+  color: #fffaf0;
+  padding: 18px;
+  border-color: #083d32;
+}
+.song, .song-actions { display: flex; gap: 12px; align-items: center; }
+.song img { width: 56px; }
+.song b { color: #ffdc8f; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.song h2 { color: inherit; font-size: 25px; }
+.song span { margin-left: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+.concert p { font-size: 14px; margin: 10px 0 14px; }
+.concert progress { width: 100%; height: 8px; accent-color: #ffcf60; margin-top: 12px; }
+.song-actions button {
+  flex: 1;
+  min-height: 46px;
+  background: #ffda7d;
+  color: #153e30;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.song-actions .stop-show { color: #a62b24; background: #fffefa; }
+.song-actions button:disabled { opacity: .7; }
+@media (max-width: 360px) {
+  .song { gap: 7px; }
+  .song img { width: 42px; }
+  .song h2 { font-size: 22px; }
+  .song-actions button { font-size: 14px; }
+}

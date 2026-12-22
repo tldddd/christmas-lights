@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 80">
+  <defs>
+    <g id="bell">
+      <circle cy="43" r="7" fill="#ae5613"/>
+      <path d="M-21 40Q-15 33-15 18C-15-4 15-4 15 18Q15 33 21 40Z" fill="#f4a51c"/>
+      <path d="M-17 36Q-12 27-12 16Q-12 6 0 3L-4 36Z" fill="#ffd660"/>
+      <rect x="-23" y="36" width="46" height="7" rx="3" fill="#ffbd2a"/>
+      <path d="M-9 23Q-9 15-6 12" fill="none" stroke="#fff4bc" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <use href="#bell" transform="translate(40 20) rotate(25)"/>
+  <use href="#bell" transform="translate(49 23) rotate(-25)"/>
+  <path d="M45 18C14-17 9 37 45 22C79 40 80-15 45 18" fill="#d93532"/>
+  <circle cx="45" cy="19" r="8" fill="#ff6451"/>
+</svg>

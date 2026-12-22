@@ -7,6 +7,7 @@ from time import sleep
 from games import inorout, last_light_standing
 from lights import load_lights, off, on, setup_gpio, setup_pins
 from memory import Leaderboard, MemoryGame
+from music import MusicShow
 from sequences import Sequence, load_sequences
 from whack import DEFAULT_SECONDS, WhackGame
 
@@ -33,6 +34,7 @@ class App:
         self.pattern_name = None
         self.whack = None
         self.memory = None
+        self.music = None
         self.leaders = Leaderboard()
         self.contenders = None
         self.evening = None  # We haven't looked at the clock yet.
@@ -131,6 +133,7 @@ class App:
                 return {
                     "lights": self.copy_lights(),
                     "playing": playing,
+                    "music": self.music.status() if self.music and playing else None,
                     "contenders": self.contenders,
                     "whack": self.whack.status() if self.whack else None,
                 }
@@ -168,6 +171,29 @@ class App:
                 # Visit all eight relays no matter which pattern was playing.
                 for light in self.lights:
                     off(light)
+
+    def start_music(self):
+        with self.command_lock:
+            # Another listener can join without restarting the house.
+            if self.music and self.player.is_alive():
+                return
+            self.stop_current_seq()
+            self.stop_signal.clear()
+            self.music = MusicShow(self.lights)
+            self.pattern_name = "Jingle Bells"
+            self.player = Thread(target=self.music.run,
+                                 args=(self.lights_lock, self.stop_signal),
+                                 daemon=True)
+            self.player.start()
+
+    def stop_music(self, show_id):
+        with self.command_lock:
+            # Ignore a delayed Stop if someone has started another show.
+            if self.music and self.music.id == show_id:
+                show = self.music
+                self.stop_current_seq()
+                with self.lights_lock:
+                    show.restore()
 
     def start_whack(self, seconds=DEFAULT_SECONDS):
         with self.command_lock:
@@ -313,5 +339,6 @@ class App:
             self.player.join()      # Wait until it really has stopped.
             self.whack = None
             self.memory = None
+            self.music = None
             self.player = None
             self.contenders = None
