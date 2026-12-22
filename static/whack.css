@@ -53,6 +53,8 @@
 .prompt { text-align: center; align-self: center; }
 .prompt h2 { font-size: clamp(21px, min(5.8vw, 4vh), 36px); line-height: 1.25; }
 .prompt p { margin: 3px 0 0; color: #526c61; font-size: clamp(14px, 1.9vh, 17px); }
+.arcade[data-phase="hit"] #message { color: var(--green); }
+.arcade[data-phase="wrong"] #message, .arcade[data-phase="miss"] #message { color: #b52820; }
 .timer { border-radius: 8px; overflow: hidden; }
 .arcade[data-phase="lit"] .timer { background: #e6e2d6; }
 #time-left {
@@ -70,7 +72,6 @@
   -webkit-user-select: none;
 }
 .tile {
-  position: relative;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: center;
@@ -99,35 +100,6 @@
 .tile[aria-disabled="false"] { cursor: pointer; }
 .tile[aria-disabled="true"]:active { transform: none; }
 .tile:focus-visible { outline-offset: 0; }
-.arcade[data-phase="lit"] .tile:not(.lit) img { opacity: .56; }
-.tile.lit, .tile.answer {
-  background: radial-gradient(ellipse at 50% 45%, #fffddd, #ffce42 78%);
-  color: #422d07;
-  border-color: #e19208;
-  box-shadow: 0 4px #ce8510, 0 0 18px #ffc63a8f;
-}
-.tile.lit img { filter: drop-shadow(0 4px 3px #a668172e); }
-.tile.hit {
-  color: #fff;
-  background: #087651;
-  border-color: #035b3e;
-  box-shadow: 0 4px #035b3e;
-}
-.tile.wrong, .tile.miss { background: #ffe0d4; border-color: #c43d34; box-shadow: 0 4px #c43d34; }
-.tile .mark {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  border-radius: 50%;
-  background: #fff;
-  color: #076443;
-  font-size: 19px;
-  font-weight: 1000;
-  width: 1.55em;
-  line-height: 1.55;
-}
-.tile.wrong .mark, .tile.miss .mark { color: #b52820; }
-.lit .mark, .answer .mark { background: none; color: #845000; }
 .arcade footer { gap: 14px; margin-top: 5px; }
 .back, #action {
   min-height: clamp(48px, 6.6vh, 60px);
@@ -145,14 +117,9 @@
 }
 #action.stop { background: #fffefa; border: 2px solid #cc5346; color: #b62f26; }
 #action:disabled { opacity: .63; cursor: default; }
-@media (prefers-reduced-motion: no-preference) {
-  .tile.lit img, .tile.hit .mark { animation: pop .19s ease-out; }
-  @keyframes pop { 50% { transform: scale(1.1); } }
-}
 @media (max-width: 650px) and (orientation: portrait) {
   #board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
   .tile { padding: 7px 2px; gap: 4px; border-radius: 17px; }
-  .tile .mark { font-size: 16px; }
 }
 @media (max-height: 680px) {
   .arcade { --space: 7px; --gap: 7px; }
@@ -164,7 +131,6 @@
   .numbers strong { font-size: 17px; }
   .prompt p { margin-top: 0; font-size: 13px; }
   .back, #action { min-height: 44px; font-size: 16px; }
-  .tile .mark { top: 3px; right: 4px; font-size: 14px; }
 }
 @media (max-height: 500px) {
   .arcade .sky { display: none; }

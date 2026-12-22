@@ -106,7 +106,13 @@ class App:
     def copy_lights(self):
         snapshot = []
         for light in self.lights:
-            snapshot.append(vars(light).copy())
+            details = vars(light).copy()
+            # Someone watching the switches on a second phone could see
+            # the answer. Hide it in the copy we send to every screen.
+            # The real light keeps its state so the game can switch it off.
+            if self.whack and self.whack.phase != "finished":
+                details["state"] = None
+            snapshot.append(details)
         return snapshot
 
     def get_status(self):

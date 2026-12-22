@@ -23,7 +23,8 @@
     <div class="heading">
       <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#bulb"/></svg>
       <h2>Lights</h2>
-      <span class="count" v-if="connected">{{ onCount }} of {{ lights.length }} on</span>
+      <span class="count" v-if="connected && playing === 'Whack-a-Light'">Game on</span>
+      <span class="count" v-else-if="connected">{{ onCount }} of {{ lights.length }} on</span>
       <button class="all-off" @click="send('/api/all-off')">
         <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#power"/></svg>
         All Off
@@ -41,8 +42,8 @@
 
         <!-- Even if a light is already on, tapping On stops the sequence. -->
         <div class="switch" role="group" :aria-labelledby="'light-' + light.id">
-          <button class="on" :aria-pressed="connected && light.state" @click="setLight(light, true)">On</button>
-          <button :aria-pressed="connected && !light.state" @click="setLight(light, false)">Off</button>
+          <button class="on" :aria-pressed="connected && light.state === true" @click="setLight(light, true)">On</button>
+          <button :aria-pressed="connected && light.state === false" @click="setLight(light, false)">Off</button>
         </div>
       </li>
     </ul>
@@ -146,7 +147,7 @@
           <img :src="iconFor(light)" alt="">
           <span>{{ light.name }}</span>
           <b v-if="winner === light" class="badge winner">Winner</b>
-          <b v-else-if="!remaining.includes(light.id)" class="badge">{{ standing || winner ? 'Out' : 'Off' }}</b>
+          <b v-else-if="light.state !== null && !remaining.includes(light.id)" class="badge">{{ standing || winner ? 'Out' : 'Off' }}</b>
         </li>
       </ul>
 

@@ -31,23 +31,20 @@ class WhackGame:
 
         self.turn = 0
         self.target = None
-        self.picked = None
         self.results = []
         self.phase = "ready"
         self.deadline = monotonic() + COUNTDOWN
         self.answered = Event()
 
     def status(self):
-        # Tell the phone only about this turn. The phone's clock might
-        # disagree with the Pi, so send the time LEFT, not a clock time.
+        # Keep the answer on the Pi. Players have to look at the house!
+        # Send the time left because the phone's clock might be different.
         return {
             "id": self.id,
             "phase": self.phase,
             "turn": self.turn,
             "total": len(self.targets),
             "seconds": TURN_SECONDS,
-            "target": self.target,
-            "picked": self.picked,
             "results": self.results.copy(),
             "score": self.results.count("hit"),
             "remaining": max(0, self.deadline - monotonic()),
@@ -59,7 +56,6 @@ class WhackGame:
         if self.phase != "lit" or turn != self.turn or monotonic() >= self.deadline:
             return
 
-        self.picked = light_id
         if light_id == self.target:
             self.phase = "hit"
         else:
@@ -81,7 +77,6 @@ class WhackGame:
                 on(light)
                 self.target = light.id
                 self.turn += 1
-                self.picked = None
                 self.phase = "lit"
                 # monotonic is a stopwatch. A clock correction won't add
                 # or take away a child's time to answer.
@@ -108,4 +103,3 @@ class WhackGame:
         with lights_lock:
             self.phase = "finished"
             self.target = None
-            self.picked = None

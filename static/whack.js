@@ -6,7 +6,6 @@ const hint = document.querySelector('#hint')
 const action = document.querySelector('#action')
 const timer = document.querySelector('#time-left')
 const progress = document.querySelector('#progress')
-const tiles = new Map()
 let game = null
 let connected = false
 let sending = ''
@@ -40,7 +39,6 @@ function makeBoard(lights) {
       request('tap', { game: game.id, turn: game.turn, light: light.id })
     }
     board.append(button)
-    tiles.set(light.id, { button, name: light.name, mark: button.querySelector('.mark') })
   }
 }
 
@@ -69,7 +67,7 @@ action.onclick = () => {
 
 function showText(title, detail) {
   // Leave live regions alone when nothing changed. A screen reader
-  // shouldn't have to announce the same target five times a second.
+  // shouldn't have to announce the same prompt five times a second.
   if (message.textContent !== title) message.textContent = title
   if (hint.textContent !== detail) hint.textContent = detail
 }
@@ -80,29 +78,29 @@ function instructions() {
     return
   }
   if (!game) {
-    showText(stopped ? 'Game stopped' : 'Tap the glowing picture!',
-             'One tap per light · 2 seconds to score')
+    showText(stopped ? 'Game stopped' : 'Watch the house!',
+             'Tap the matching picture within 2 seconds.')
     return
   }
-  const name = tiles.get(game.target)?.name
+  const next = game.turn === game.total ? 'Last turn complete!' : 'Watch for the next light.'
   switch (game.phase) {
     case 'ready':
       showText('Get ready… ' + Math.max(1, Math.ceil((deadline - performance.now()) / 1000)),
-               'Tap the picture that lights up.')
+               'Watch the lights on the house.')
       break
     case 'lit':
-      if (sending) showText(name, 'Checking your tap…')
+      if (sending) showText('One moment…', sending === 'tap' ? 'Checking your tap…' : 'Ending the game…')
       else if (performance.now() >= deadline) showText('Time’s up!', 'Waiting for the Pi…')
-      else showText(name, 'Tap the golden tile!')
+      else showText('Which light is on?', 'Look at the house, then tap its picture.')
       break
     case 'hit':
-      showText('Got it! +1', name)
+      showText('Yes! +1', next)
       break
     case 'wrong':
-      showText('Not quite!', 'It was ' + name + '.')
+      showText('Not quite!', next)
       break
     case 'miss':
-      showText('Time’s up!', 'It was ' + name + '.')
+      showText('Time’s up!', next)
       break
     case 'finished':
       showText(game.score === game.total ? 'Perfect score!' : 'Round complete!',
@@ -147,16 +145,11 @@ function draw() {
     progress.children[i].className = game?.results[i] || (current ? 'current' : '')
   }
 
-  for (const [id, tile] of tiles) {
-    let state = ''
-    if (id === game?.target && connected && phase !== 'waiting') {
-      state = phase === 'wrong' ? 'answer' : phase
-    }
-    if (phase === 'wrong' && id === game.picked) state = 'wrong'
-    const marks = { lit: '★', answer: '★', hit: '+1', miss: '⌛', wrong: '×' }
-    tile.button.className = 'tile ' + state
-    tile.button.setAttribute('aria-disabled', !canTap())
-    tile.mark.textContent = marks[state] || ''
+  // Every picture looks the same throughout the turn. Show feedback
+  // above the board so nobody can spot the answer on another phone.
+  const enabled = canTap()
+  for (const button of board.children) {
+    button.setAttribute('aria-disabled', !enabled)
   }
 
   action.classList.toggle('stop', Boolean(active()))
@@ -187,7 +180,7 @@ function drawTime() {
 
 async function request(command, data) {
   // A tap can overtake a status check on Wi-Fi. Number the requests so
-  // an older reply can never put the previous target back on screen.
+  // an older reply can never put the previous turn back on screen.
   clearTimeout(nextCheck)
   const number = ++requestNumber
   const abort = new AbortController()
@@ -209,7 +202,7 @@ async function request(command, data) {
     if (!response.ok) throw new Error('No game status')
     const status = await response.json()
     if (number !== requestNumber) return
-    if (!tiles.size) makeBoard(status.lights)
+    if (!board.childElementCount) makeBoard(status.lights)
     stopped = !status.whack && (stopped || Boolean(active()))
     game = status.whack
     connected = true

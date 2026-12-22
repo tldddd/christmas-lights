@@ -274,7 +274,7 @@ class WhackTests(unittest.TestCase):
         self.assertEqual(game.status()["score"], 14)
         self.assertFalse(any(light.state for light in app.lights))
 
-    def test_two_phones_and_late_taps(self):
+    def start_first_turn(self):
         # Wait for the first real target on the pretend Pi.
         lit = Event()
         with patch("whack.COUNTDOWN", 0):
@@ -282,13 +282,37 @@ class WhackTests(unittest.TestCase):
                 self.phone.post("/api/whack/start")
                 self.assertTrue(lit.wait(2))
 
+    def test_only_the_house_shows_the_answer(self):
+        self.start_first_turn()
+        # Both screens get the pictures. Only the Pi knows which is on.
+        status = self.phone.get("/api/status").get_json()
+        game = status["whack"]
+        self.assertNotIn("target", game)
+        self.assertNotIn("targets", game)
+        self.assertNotIn("picked", game)
+        switches = self.phone.get("/static/lights").get_json()
+        for lights in [switches, status["lights"]]:
+            self.assertEqual([light["state"] for light in lights], [None] * 8)
+        lit = [light.id for light in app.lights if light.state]
+        self.assertEqual(lit, [app.whack.target])
+
+        # A manual change ends the game and shows all eight switches again.
+        app.set_light(lit[0], False)
+        self.assertEqual([light["state"] for light in app.get_lights()], [False] * 8)
+
+    def test_two_phones_and_late_taps(self):
+        self.start_first_turn()
         other = api.test_client()
         first = self.phone.get("/api/status").get_json()["whack"]
         game = other.post("/api/whack/start").get_json()["whack"]
         self.assertEqual(first["id"], game["id"])
-        self.assertEqual(first["target"], game["target"])
+        self.assertNotIn("target", first)
+        self.assertNotIn("target", game)
 
-        tap = {"game": game["id"], "turn": 1, "light": game["target"]}
+        # Look at the pretend house to find out which button to tap.
+        lit_ids = [light.id for light in app.lights if light.state]
+        self.assertEqual(len(lit_ids), 1)
+        tap = {"game": game["id"], "turn": 1, "light": lit_ids[0]}
         for bad in [{"turn": 0}, {"game": "older-game"}]:
             stale = self.phone.post("/api/whack/tap", json={**tap, **bad})
             self.assertEqual(stale.get_json()["whack"]["results"], [])
@@ -302,6 +326,8 @@ class WhackTests(unittest.TestCase):
         for phone in [self.phone, other]:
             result = phone.post("/api/whack/tap", json=tap).get_json()["whack"]
             self.assertEqual(result["results"], ["hit"])
+            self.assertNotIn("target", result)
+            self.assertNotIn("picked", result)
 
         other.post("/api/whack/stop", json={"game": game["id"]})
         self.assertIsNone(app.get_status()["whack"])
@@ -310,7 +336,7 @@ class WhackTests(unittest.TestCase):
     def test_countdown_and_overrides(self):
         game = self.phone.post("/api/whack/start").get_json()["whack"]
         self.assertEqual(game["phase"], "ready")
-        self.assertIsNone(game["target"])
+        self.assertNotIn("target", game)
         self.assertNotIn("targets", game)
         self.assertEqual(self.phone.post("/api/whack/tap", json={}).status_code, 400)
         self.phone.post("/api/all-off")

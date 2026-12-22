@@ -12,9 +12,10 @@ Tap the mallet on the home page, or bookmark
 Opening the board leaves the show alone. **Start game** stops the show
 and gives you a three-second countdown.
 
-1. Watch the decorations. The matching picture turns gold on the phone.
-2. Tap it within two seconds for one point. The first tap counts, so a
-   wrong tap or a timeout costs that turn.
+1. Look at the house to see which decoration lights up. The phone
+   keeps all eight pictures the same and hides the switch states during play.
+2. Tap the matching picture within two seconds for one point. Only
+   the first tap counts. A wrong tap or a timeout costs that turn.
 3. After 16 turns, see your score, accuracy and longest run of hits.
    All eight lights stay off until the next command or scheduled change.
 
