@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073d34">
+  <title>Christmas Light Memory</title>
+  <link rel="stylesheet" href="/static/christmas.css">
+  <link rel="stylesheet" href="/static/whack.css">
+  <link rel="stylesheet" href="/static/memory.css">
+  <script defer src="/static/player.js"></script>
+  <script defer src="/static/memory.js"></script>
+</head>
+<body class="arcade memory">
+  <header class="sky">
+    <div class="snow"></div>
+    <div class="garland"></div>
+    <h1>Light Memory</h1>
+  </header>
+
+  <section id="lobby" aria-label="Christmas Light Memory">
+    <nav>
+      <a class="back" href="/">← Lights</a>
+      <button class="player-name" data-nickname></button>
+    </nav>
+    <section class="panel welcome">
+      <img id="cards" src="/static/decorations/memory.svg" alt="">
+      <div role="status" aria-atomic="true">
+        <h2 id="title">Connecting to the Pi…</h2>
+        <p id="description"></p>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <button id="start" disabled>Start game</button>
+      <p id="tip"></p>
+    </section>
+
+    <section id="roster" class="panel list" hidden>
+      <h2>Players</h2>
+      <ul id="names"></ul>
+    </section>
+    <section class="panel list scores">
+      <h2><img src="/static/decorations/trophy.svg" alt=""> High scores <small>Top 10</small></h2>
+      <p id="warning" role="alert" hidden></p>
+      <ol id="leaders"></ol>
+      <p id="empty">Be the first to play!</p>
+    </section>
+  </section>
+
+  <!-- Use the same large pictures and layout as Whack-a-Light. -->
+  <main id="play" hidden>
+    <div class="numbers">
+      <span>Round <strong id="round"></strong></span>
+      <span>Score <strong id="score"></strong></span>
+      <span>Best <strong id="best"></strong></span>
+    </div>
+    <div class="prompt" role="status" aria-atomic="true">
+      <h2 id="message"></h2>
+      <p id="hint"></p>
+    </div>
+    <div class="timer" aria-hidden="true"><div id="time-left"></div></div>
+    <section id="board" aria-label="Decorations"></section>
+    <footer>
+      <a class="back" href="/">← Lights</a>
+      <button id="players" type="button">Players</button>
+      <span id="clock" aria-label="Time left"></span>
+    </footer>
+  </main>
+  <dialog id="group" class="panel list" aria-label="Live scores">
+    <h2>Players</h2>
+    <ul id="live"></ul>
+    <button id="close">Back to game</button>
+  </dialog>
+  <noscript>Turn on JavaScript to play.</noscript>
+</body>
+</html>

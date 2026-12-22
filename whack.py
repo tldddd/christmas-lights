@@ -9,12 +9,16 @@ from lights import off, on
 
 
 COUNTDOWN = 3
-TURN_SECONDS = 2
+DEFAULT_SECONDS = 2
 FEEDBACK_SECONDS = 0.7
 
 
 class WhackGame:
-    def __init__(self, lights):
+    def __init__(self, lights, seconds=DEFAULT_SECONDS):
+        # Easy gives us 3 seconds, Medium 2, Hard 1 and Ultra Hard half a second.
+        # Keep this choice for all 16 turns, even if another phone joins.
+        self.seconds = seconds
+
         # A fresh name for this game keeps a slow tap from a previous
         # game from landing on the same turn of the new one.
         self.id = uuid4().hex
@@ -44,7 +48,7 @@ class WhackGame:
             "phase": self.phase,
             "turn": self.turn,
             "total": len(self.targets),
-            "seconds": TURN_SECONDS,
+            "seconds": self.seconds,
             "results": self.results.copy(),
             "score": self.results.count("hit"),
             "remaining": max(0, self.deadline - monotonic()),
@@ -80,7 +84,7 @@ class WhackGame:
                 self.phase = "lit"
                 # monotonic is a stopwatch. A clock correction won't add
                 # or take away a child's time to answer.
-                self.deadline = monotonic() + TURN_SECONDS
+                self.deadline = monotonic() + self.seconds
 
             # Give the relay a short minimum on time even for a fast tap.
             # A stop command can interrupt either wait.

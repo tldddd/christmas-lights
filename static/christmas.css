@@ -303,3 +303,58 @@ li + li { border-top: 1px solid var(--line); }
   .whack { font-size: 21px; }
   .whack .gift { width: 52px; }
 }
+
+/* Playing cards open Christmas Light Memory. */
+.memory-link { background: #e0effb; border-color: #c3dff1; text-decoration: none; }
+.memory-link .gift { flex: none; }
+.memory-link b { color: #245b81; }
+.memory-link .play { background: #25638e; }
+@media (max-width: 950px) {
+  .memory-link { font-size: 21px; }
+  .memory-link .gift { width: 52px; }
+}
+
+/* Every page uses this same first-visit form. */
+.player-name {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.player-name::after { content: '  ✎'; }
+.sky .player-name { margin-bottom: -15px; color: #fff9df; }
+.nickname {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  padding: 24px;
+  margin: auto;
+  width: min(368px, 92vw);
+  max-height: 94vh;
+  overflow: auto;
+  border-radius: 28px;
+  border: none;
+  color: var(--evergreen);
+  background: var(--cream);
+  text-align: center;
+  box-shadow: 0 18px 55px #04281f40;
+}
+.nickname:not([open]) { display: none; }
+.nickname::backdrop { background: #042d29bb; backdrop-filter: blur(5px); }
+.nickname img { width: 92px; }
+.nickname p { font-size: 16px; color: #526c61; margin: 8px 0 20px; }
+.nickname label { display: block; text-align: left; font-size: 15px; margin-bottom: 5px; }
+.nickname input, .nickname button {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  font: inherit;
+  border-radius: 14px;
+}
+.nickname input { border: 2px solid #cad8ce; color: var(--evergreen); }
+.nickname input:focus { outline: 2px solid var(--green); }
+.nickname button { margin-top: 16px; background: var(--green); color: white; font-weight: 900; }
+.nickname button:disabled { opacity: .55; cursor: default; }

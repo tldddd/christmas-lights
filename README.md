@@ -5,16 +5,53 @@ The old `/static/index.html` bookmark works too. The phone checks about
 once a second for the last signal sent to each relay. A quick flash can
 happen between checks. The Pi has no sensor to tell if a bulb lit up.
 
+Choose a nickname on your first visit. The browser remembers it for this
+address. Tap your name on the home page or in the Memory lobby to change it.
+
+## Christmas Light Memory
+
+Open **Light Memory** on each phone or tablet before you start. One player
+taps **Start game**. Friends have five seconds to tap **Join game** using
+different nicknames. You can play solo too. Late arrivals can watch.
+
+1. Watch the house. The Pi flashes one decoration, and the screens keep
+   the answer hidden.
+2. When **Your turn!** appears, everyone taps the pictures independently
+   in the order the lights flashed. You have two seconds per light in
+   total. A four-light pattern gives everyone eight seconds to finish.
+3. Each complete pattern earns one point. When everyone has answered
+   or time runs out, the Pi repeats the pattern and adds one light.
+4. A wrong tap or a timeout knocks you out. You can still watch and
+   check **Players**. The last player keeps going until they miss too.
+5. When everyone is out, all eight lights flash three times and stay off.
+   Check the scores or tap **Play again** for a new countdown.
+
+Refreshing the page keeps your place and the original deadline. **Lights**
+takes you back to the controller. A manual command, another game or the
+scheduled switch-off stops the game.
+
+The Pi keeps the ten highest personal bests in
+`~/.christmas-lights-memory.json` for the account running the service.
+Nicknames ignore capitalisation, so Holly and holly share a record.
+
+**Try a prediction.** If the pattern has five lights and you spend six
+seconds remembering the first one, how much time is left for the other
+four? Look for `SECONDS_PER_LIGHT` in `memory.py`.
+
 ## Whack-a-Light
 
 Tap the mallet on the home page, or bookmark
 `http://raspberrypi.local:5000/static/whack.html` on your phone.
-Opening the board leaves the show alone. **Start game** stops the show
-and gives you a three-second countdown.
+Opening the board leaves the show alone. Choose **Easy** (3 seconds per
+light), **Medium** (2 seconds, the default), **Hard** (1 second) or
+**Ultra Hard** (0.5 seconds).
+**Start game** stops the show and gives you a three-second countdown.
+Everyone shares the same time limit for all 16 turns. You can change
+the difficulty before tapping **Play again**.
 
 1. Look at the house to see which decoration lights up. The phone
    keeps all eight pictures the same and hides the switch states during play.
-2. Tap the matching picture within two seconds for one point. Only
+2. Tap the matching picture before time runs out for one point. Only
    the first tap counts. A wrong tap or a timeout costs that turn.
 3. After 16 turns, see your score, accuracy and longest run of hits.
    All eight lights stay off until the next command or scheduled change.
@@ -105,7 +142,7 @@ keep playing while we turned off the lights? Look at the loop in
 
 ## Try it without switching any real lights
 
-With Flask installed, run `python3 -m unittest -v test_server` in this
+With Flask installed, run `python3 -m unittest -v test_server test_memory` in this
 folder. The tests use a pretend Pi. Look for `test_all_off` in
 `test_server.py` to see how Python checks the signals on all eight pins.
 

@@ -1,6 +1,8 @@
 // The Pi decides which light is on, how much time is left and who scored.
 // This page draws the latest answer. It never invents a point on its own.
 const board = document.querySelector('#board')
+const difficulty = document.querySelector('#difficulty')
+const levels = { 3: 'Easy', 2: 'Medium', 1: 'Hard', 0.5: 'Ultra Hard' }
 const message = document.querySelector('#message')
 const hint = document.querySelector('#hint')
 const action = document.querySelector('#action')
@@ -54,6 +56,12 @@ function turnKey() {
   return canTap() ? game.id + '/' + game.turn : ''
 }
 
+function selectedSeconds() {
+  return Number(difficulty.querySelector('input:checked').value)
+}
+
+difficulty.onchange = instructions
+
 action.onclick = () => {
   // Don't turn a double tap on Start into a start followed by a stop.
   if (sending || performance.now() - lastAction < 500) return
@@ -61,7 +69,7 @@ action.onclick = () => {
   if (active()) {
     request('stop', { game: game.id })
   } else if (connected) {
-    request('start')
+    request('start', { seconds: selectedSeconds() })
   }
 }
 
@@ -78,8 +86,10 @@ function instructions() {
     return
   }
   if (!game) {
+    const seconds = selectedSeconds()
+    const time = seconds === 1 ? '1 second' : seconds + ' seconds'
     showText(stopped ? 'Game stopped' : 'Watch the house!',
-             'Tap the matching picture within 2 seconds.')
+             'Tap the matching picture within ' + time + '.')
     return
   }
   const next = game.turn === game.total ? 'Last turn complete!' : 'Watch for the next light.'
@@ -104,7 +114,7 @@ function instructions() {
       break
     case 'finished':
       showText(game.score === game.total ? 'Perfect score!' : 'Round complete!',
-               'You got ' + game.score + ' out of ' + game.total + ' lights.')
+               levels[game.seconds] + ' · ' + game.score + ' out of ' + game.total + ' lights.')
       break
   }
 }
@@ -128,6 +138,14 @@ function draw() {
   let phase = connected ? game?.phase : null
   if (phase === 'lit' && !sending && performance.now() >= deadline) phase = 'waiting'
   const finished = game?.phase === 'finished'
+  // Pick a level before starting or replaying. During the round
+  // everyone sees the time set by the phone that started the game.
+  difficulty.hidden = Boolean(active())
+  difficulty.disabled = !connected || Boolean(sending) || Boolean(active())
+  document.querySelector('.readout').hidden = !active()
+  if (active()) {
+    document.querySelector('#level').textContent = levels[game.seconds] + ' · ' + game.seconds + 's'
+  }
   board.hidden = finished
   document.querySelector('#summary').hidden = !finished
   if (finished) showResult()
@@ -204,6 +222,13 @@ async function request(command, data) {
     if (number !== requestNumber) return
     if (!board.childElementCount) makeBoard(status.lights)
     stopped = !status.whack && (stopped || Boolean(active()))
+    // Copy the shared choice only once per game. Later status checks
+    // must leave the player's choice for the next round alone.
+    if (status.whack && status.whack.id !== game?.id) {
+      for (const choice of difficulty.elements) {
+        choice.checked = Number(choice.value) === status.whack.seconds
+      }
+    }
     game = status.whack
     connected = true
     // Allow for the return trip from the Pi. Scoring uses its own clock.
@@ -217,7 +242,13 @@ async function request(command, data) {
       sending = ''
       draw()
       // Don't repeat a failed tap. Read the Pi's answer instead.
-      const delay = connected && active() ? 180 : 1000
+      let delay = connected && active() ? 180 : 1000
+      // Half a second goes quickly! Check again as the countdown or
+      // feedback ends so players get as much of the next turn as possible.
+      if (connected && active() && game.seconds === 0.5 && game.phase !== 'lit') {
+        const untilNextTurn = deadline - performance.now()
+        delay = Math.min(delay, Math.max(40, untilNextTurn))
+      }
       if (!document.hidden) nextCheck = setTimeout(() => request(), delay)
     }
   }

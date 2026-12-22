@@ -274,13 +274,54 @@ class WhackTests(unittest.TestCase):
         self.assertEqual(game.status()["score"], 14)
         self.assertFalse(any(light.state for light in app.lights))
 
-    def start_first_turn(self):
+    def start_first_turn(self, seconds=2):
         # Wait for the first real target on the pretend Pi.
         lit = Event()
         with patch("whack.COUNTDOWN", 0):
             with patch.object(RPifake.GPIO, "output", side_effect=lambda pin, value: lit.set()):
-                self.phone.post("/api/whack/start")
+                self.phone.post("/api/whack/start", json={"seconds": seconds})
                 self.assertTrue(lit.wait(2))
+
+    def test_difficulty_sets_the_deadline_for_every_phone(self):
+        other = api.test_client()
+        for seconds in (0.5, 1, 2, 3):
+            with self.subTest(seconds=seconds):
+                # Start our pretend stopwatch at ten. A one-second turn
+                # must close at eleven, a two-second turn at twelve, etc.
+                with patch("whack.monotonic", return_value=10):
+                    self.start_first_turn(seconds)
+                    game = self.phone.get("/api/status").get_json()["whack"]
+                    self.assertEqual(game["seconds"], seconds)
+                    self.assertEqual(game["remaining"], seconds)
+                    self.assertEqual(app.whack.deadline, 10 + seconds)
+
+                # Joining with a different choice can't change this round.
+                reply = other.post("/api/whack/start", json={"seconds": 1 if seconds == 3 else 3})
+                joined = reply.get_json()["whack"]
+                self.assertEqual(joined["id"], game["id"])
+                self.assertEqual(joined["seconds"], seconds)
+                app.all_off()
+
+    def test_ultra_hard_cutoff(self):
+        # Start a turn at ten seconds. A tap at exactly 10.5 is too late.
+        with patch("whack.monotonic", return_value=10):
+            self.start_first_turn(0.5)
+        game = app.whack
+        tap = {"game": game.id, "turn": 1, "light": game.target}
+        with patch("whack.monotonic", return_value=10.5):
+            late = self.phone.post("/api/whack/tap", json=tap)
+            self.assertEqual(late.get_json()["whack"]["results"], [])
+        with patch("whack.monotonic", return_value=10.499):
+            just_in_time = self.phone.post("/api/whack/tap", json=tap)
+            self.assertEqual(just_in_time.get_json()["whack"]["results"], ["hit"])
+
+    def test_invalid_difficulty_leaves_the_lights_alone(self):
+        app.set_light(1, True)
+        for value in (0, 4, -1, 0.25, 0.75, 1.5, True, "2", None):
+            reply = self.phone.post("/api/whack/start", json={"seconds": value})
+            self.assertEqual(reply.status_code, 400)
+        self.assertIsNone(app.whack)
+        self.assertTrue(app.lights[0].state)
 
     def test_only_the_house_shows_the_answer(self):
         self.start_first_turn()
@@ -336,6 +377,7 @@ class WhackTests(unittest.TestCase):
     def test_countdown_and_overrides(self):
         game = self.phone.post("/api/whack/start").get_json()["whack"]
         self.assertEqual(game["phase"], "ready")
+        self.assertEqual(game["seconds"], 2)
         self.assertNotIn("target", game)
         self.assertNotIn("targets", game)
         self.assertEqual(self.phone.post("/api/whack/tap", json={}).status_code, 400)

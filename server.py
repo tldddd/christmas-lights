@@ -3,6 +3,7 @@ import json
 from flask import Flask, jsonify, request
 
 from app import App
+from whack import DEFAULT_SECONDS
 
 # Flask listens for messages from the phone. Our App controls the lights.
 api = Flask(__name__)
@@ -91,7 +92,15 @@ def start_last_light_standing():
 # This lets the phone show the result without waiting for its next check.
 @api.route("/api/whack/start", methods=["POST"])
 def start_whack():
-    app.start_whack()
+    # Older phones may still send an empty start message. Keep their
+    # original two-second turns. Check new choices before stopping a show.
+    data = request.get_json(silent=True) if request.get_data() else {}
+    if not isinstance(data, dict):
+        return jsonify(error="Choose a difficulty."), 400
+    seconds = data.get("seconds", DEFAULT_SECONDS)
+    if type(seconds) not in (int, float) or seconds not in (0.5, 1, 2, 3):
+        return jsonify(error="Choose 0.5, 1, 2 or 3 seconds."), 400
+    app.start_whack(seconds)
     return status()
 
 
@@ -115,6 +124,45 @@ def end_whack():
         return jsonify(error="Choose a game."), 400
     app.end_whack(data["game"])
     return status()
+
+
+# Each browser has a player number. Its nickname is for the leaderboard.
+# A refresh can recover the same player without giving them a second try.
+@api.route("/api/memory")
+def memory_status():
+    reply = jsonify(app.memory_status(request.headers.get("X-Player")))
+    reply.headers["Cache-Control"] = "no-store"
+    return reply
+
+
+@api.route("/api/memory/join", methods=["POST"])
+def join_memory():
+    key = request.headers.get("X-Player")
+    data = request.get_json(silent=True)
+    if not key or len(key) > 64 or not isinstance(data, dict):
+        return jsonify(error="Choose a player."), 400
+    name = data.get("name")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 16 or not name.isprintable():
+        return jsonify(error="Choose a nickname of 1 to 16 characters."), 400
+    error = app.join_memory(key, name.strip(), data.get("game"))
+    if error:
+        return jsonify(error=error), 409
+    return memory_status()
+
+
+@api.route("/api/memory/tap", methods=["POST"])
+def memory_tap():
+    key = request.headers.get("X-Player")
+    data = request.get_json(silent=True)
+    if not key or not isinstance(data, dict) or not isinstance(data.get("game"), str):
+        return jsonify(error="Choose a player and game."), 400
+    for field in ("round", "index", "light"):
+        if type(data.get(field)) is not int:
+            return jsonify(error="Choose a round, position and light."), 400
+    if not 1 <= data["light"] <= len(app.lights):
+        return jsonify(error="Unknown light."), 400
+    app.memory_tap(key, data["game"], data["round"], data["index"], data["light"])
+    return memory_status()
 
 
 def get_json(obj):

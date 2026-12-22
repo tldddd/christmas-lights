@@ -7,6 +7,7 @@
   <title>Christmas Lights · 30 Merton Crescent</title>
   <link rel="stylesheet" href="/static/christmas.css">
   <link rel="stylesheet" href="/static/standing.css">
+  <script defer src="/static/player.js"></script>
 </head>
 <body>
 <header class="sky">
@@ -14,6 +15,7 @@
   <div class="garland"></div>
   <h1>Christmas Lights</h1>
   <p>30 Merton Crescent</p>
+  <button class="player-name" data-nickname></button>
 </header>
 
 <main id="app" v-cloak>
@@ -23,7 +25,7 @@
     <div class="heading">
       <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#bulb"/></svg>
       <h2>Lights</h2>
-      <span class="count" v-if="connected && playing === 'Whack-a-Light'">Game on</span>
+      <span class="count" v-if="connected && (playing === 'Whack-a-Light' || playing === 'Christmas Light Memory')">Game on</span>
       <span class="count" v-else-if="connected">{{ onCount }} of {{ lights.length }} on</span>
       <button class="all-off" @click="send('/api/all-off')">
         <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#power"/></svg>
@@ -75,6 +77,14 @@
     </section>
 
     <!-- Open a separate board so game taps can't hit a relay switch. -->
+    <a class="panel game start memory-link" href="/static/memory.html">
+      <img class="gift" src="/static/decorations/memory.svg" alt="">
+      <span><b>{{ playing === 'Christmas Light Memory' ? 'Playing · Open game' : 'Game' }}</b>Light Memory</span>
+      <span class="play">
+        <svg class="icon" aria-hidden="true"><use href="/static/controls.svg#play"/></svg>
+      </span>
+    </a>
+
     <a class="panel game start whack" href="/static/whack.html">
       <img class="gift" src="/static/decorations/mallet.svg" alt="">
       <span><b>{{ playing === 'Whack-a-Light' ? 'Playing · Join game' : 'Game' }}</b>Whack-a-Light</span>

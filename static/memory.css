@@ -1,0 +1,97 @@
+/* The game reuses the festive header and touch board in whack.css. */
+.memory [hidden] { display: none; }
+.memory main[hidden] { display: none; }
+#lobby {
+  width: min(100%, 560px);
+  padding: 5px clamp(12px, 3vw, 24px) 32px;
+  margin-inline: auto;
+}
+#lobby nav { display: flex; justify-content: space-between; margin-bottom: 6px; }
+#lobby .back { padding-inline: 8px; flex: none; }
+#lobby .player-name { color: var(--green); padding-inline: 8px; }
+.memory .panel {
+  padding: clamp(16px, 3vh, 26px);
+  margin-bottom: 16px;
+  border-radius: 24px;
+}
+.welcome {
+  text-align: center;
+  background: radial-gradient(ellipse at top, #e1f1fc, #fffefa 77%);
+  border-color: #cddfef;
+}
+#cards { width: clamp(75px, 13vh, 115px); }
+.welcome h2 { font-size: clamp(26px, 5vw, 34px); line-height: 1.15; }
+.welcome p, .list p { margin: 10px auto 0; color: #48645d; max-width: 365px; }
+#start, #close {
+  width: 100%;
+  font-size: 19px;
+  min-height: 52px;
+  font-weight: 900;
+  border-radius: 16px;
+  background: var(--green);
+  color: white;
+  margin-top: 18px;
+}
+#start:disabled { cursor: default; background: #446b61; }
+#tip { font-size: 14px; overflow-wrap: anywhere; }
+#error, #warning { color: #ad2929; }
+.memory .list h2 { font-size: 24px; display: flex; align-items: center; gap: 10px; }
+.list h2 img { width: 38px; }
+.list small {
+  margin-left: auto;
+  font: 900 13px Nunito, system-ui, sans-serif;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #975710;
+}
+.list ol, .list ul { margin: 10px 0 0; padding: 0; }
+.list li { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; }
+.list li span { overflow-wrap: anywhere; }
+.list li strong { margin-left: auto; font-weight: 950; flex: none; color: var(--green); }
+.list li em { font-style: normal; color: #526c61; font-size: 14px; flex: none; }
+.scores ol { counter-reset: rank; }
+.scores li::before {
+  counter-increment: rank;
+  content: counter(rank);
+  background: #f1f2ec;
+  color: #526c61;
+  text-align: center;
+  border-radius: 50%;
+  width: 28px;
+  line-height: 28px;
+  flex: none;
+  font-weight: 900;
+}
+.scores li:first-child::before { color: #703b00; background: #ffdc79; }
+#empty { font-size: 15px; text-align: center; margin: 18px auto 5px; }
+#group:not([open]) { display: none; }
+#group {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: auto;
+  width: min(92%, 420px);
+  color: var(--evergreen);
+  margin: auto;
+  max-height: 88vh;
+}
+#group::backdrop { background: #042d29bb; }
+.memory .timer { background: #e6e2d6; }
+.memory .numbers { padding: 4px 2px; }
+.memory footer { justify-content: space-between; gap: 6px; }
+.memory footer .back { padding-inline: 5px; }
+#players { background: #e1efe7; color: #085e43; min-height: 44px; padding-inline: 14px; border-radius: 16px; }
+#clock { min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; font-size: 20px; }
+.memory .tile:disabled { color: var(--evergreen); opacity: 1; -webkit-text-fill-color: currentColor; }
+.memory .tile:enabled { cursor: pointer; }
+.memory .tile:enabled:active { background: #fff2bc; border-color: #efa619; }
+.memory .tile:disabled:active { transform: none; }
+@media (max-height: 620px) {
+  .memory .welcome { padding-block: 13px; }
+  #cards { width: 60px; }
+  #start { margin-top: 12px; }
+  .memory footer { font-size: 15px; }
+}
+@media (max-height: 400px) {
+  #cards { display: none; }
+}

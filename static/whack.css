@@ -2,6 +2,7 @@
    and hiding the browser toolbar can't move a target under a finger. */
 .arcade {
   --space: clamp(10px, 1.9vmin, 20px);
+  --level-height: clamp(48px, 7vh, 60px);
   --gap: clamp(7px, 1.5vmin, 16px);
   display: flex;
   flex-direction: column;
@@ -30,6 +31,43 @@
   align-items: stretch;
   gap: var(--space);
   padding: var(--space) clamp(12px, 3vw, 30px) max(var(--space), env(safe-area-inset-bottom));
+}
+/* Reserve the same height for choosing a level and keeping score. */
+#difficulty label, .readout { min-height: var(--level-height); }
+#difficulty:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+#difficulty label { position: relative; cursor: pointer; touch-action: manipulation; }
+#difficulty input { position: absolute; opacity: 0; }
+#difficulty span {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  border: 2px solid #e6e4d7;
+  border-radius: 14px;
+  background: #fffefa;
+  text-align: center;
+  font-size: clamp(15px, 2vh, 18px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+#difficulty small { font-size: .83em; font-weight: 750; }
+#difficulty :checked + span { background: var(--green); border-color: var(--green); color: white; }
+#difficulty :focus-visible + span { outline: 3px solid #3272b7; outline-offset: 2px; }
+.readout:not([hidden]) { display: grid; align-content: center; }
+#level {
+  background: var(--mint);
+  color: var(--green);
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: clamp(12px, 2vw, 15px);
 }
 .numbers, .points, .arcade footer, .back {
   display: flex;
@@ -121,8 +159,14 @@
   #board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
   .tile { padding: 7px 2px; gap: 4px; border-radius: 17px; }
 }
+/* Leave extra room for the longest name on narrow phones. */
+@media (max-width: 430px) {
+  #difficulty:not([hidden]) { grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 5px; }
+  #difficulty span { font-size: clamp(13px, 4vw, 15px); }
+  #level { padding-inline: 5px; }
+}
 @media (max-height: 680px) {
-  .arcade { --space: 7px; --gap: 7px; }
+  .arcade { --space: 7px; --gap: 7px; --level-height: 44px; }
   .arcade .sky { padding: 28px 0 12px; }
   .arcade .garland { background-size: 180px auto; }
   .arcade main { grid-template-rows: auto auto 4px minmax(224px, 1fr) auto; }

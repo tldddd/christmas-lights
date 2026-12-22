@@ -6,8 +6,9 @@ from time import sleep
 
 from games import inorout, last_light_standing
 from lights import load_lights, off, on, setup_gpio, setup_pins
+from memory import Leaderboard, MemoryGame
 from sequences import Sequence, load_sequences
-from whack import WhackGame
+from whack import DEFAULT_SECONDS, WhackGame
 
 
 # These are times on the Pi's own 24-hour clock.
@@ -31,6 +32,8 @@ class App:
         self.stop_signal = Event()
         self.pattern_name = None
         self.whack = None
+        self.memory = None
+        self.leaders = Leaderboard()
         self.contenders = None
         self.evening = None  # We haven't looked at the clock yet.
 
@@ -105,12 +108,13 @@ class App:
 
     def copy_lights(self):
         snapshot = []
+        game = self.whack or self.memory
         for light in self.lights:
             details = vars(light).copy()
             # Someone watching the switches on a second phone could see
             # the answer. Hide it in the copy we send to every screen.
             # The real light keeps its state so the game can switch it off.
-            if self.whack and self.whack.phase != "finished":
+            if game and game.phase != "finished":
                 details["state"] = None
             snapshot.append(details)
         return snapshot
@@ -165,7 +169,7 @@ class App:
                 for light in self.lights:
                     off(light)
 
-    def start_whack(self):
+    def start_whack(self, seconds=DEFAULT_SECONDS):
         with self.command_lock:
             # A second phone joining a live round mustn't restart it.
             if self.whack and self.player.is_alive():
@@ -176,7 +180,7 @@ class App:
                 for light in self.lights:
                     if light.state:
                         off(light)
-                self.whack = WhackGame(self.lights)
+                self.whack = WhackGame(self.lights, seconds)
 
             self.pattern_name = "Whack-a-Light"
             self.player = Thread(target=self.whack.run,
@@ -195,6 +199,47 @@ class App:
         with self.command_lock:
             if self.whack and self.whack.id == game_id:
                 self.stop_current_seq()
+
+    def memory_status(self, key):
+        with self.command_lock:
+            with self.lights_lock:
+                return {
+                    "game": self.memory.status(key) if self.memory else None,
+                    "leaders": self.leaders.rows,
+                    "warning": self.leaders.warning,
+                    "lights": self.copy_lights(),
+                }
+
+    def join_memory(self, key, name, previous_id):
+        # Only the first phone starts the countdown. All the others join
+        # the same game, even if two Start requests arrive together.
+        with self.command_lock:
+            with self.lights_lock:
+                if self.memory and self.memory.phase != "finished":
+                    return self.memory.join(key, name)
+                # Don't let a delayed Join start a game after a switch-off.
+                if previous_id != (self.memory.id if self.memory else None):
+                    return "That game has ended. Please try again."
+
+            self.stop_current_seq()
+            self.stop_signal.clear()
+            with self.lights_lock:
+                for light in self.lights:
+                    if light.state:
+                        off(light)
+                self.memory = MemoryGame(self.lights, self.leaders)
+                self.memory.join(key, name)
+            self.pattern_name = "Christmas Light Memory"
+            self.player = Thread(target=self.memory.run,
+                                 args=(self.lights_lock, self.stop_signal),
+                                 daemon=True)
+            self.player.start()
+
+    def memory_tap(self, key, game_id, round_number, index, light_id):
+        with self.command_lock:
+            if self.memory and self.memory.id == game_id:
+                with self.lights_lock:
+                    self.memory.tap(key, round_number, index, light_id)
 
     def game_inorout(self):
         # Every decoration joins the game. Each round picks one to go dark.
@@ -263,7 +308,10 @@ class App:
             self.stop_signal.set()  # Ask the player to stop.
             if self.whack:
                 self.whack.answered.set()  # Wake a player waiting for a tap.
+            if self.memory:
+                self.memory.answered.set()  # Wake the whole group too.
             self.player.join()      # Wait until it really has stopped.
             self.whack = None
+            self.memory = None
             self.player = None
             self.contenders = None

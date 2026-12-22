@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 82">
+  <!-- Two cards, one with a snowflake and one with a Christmas tree. -->
+  <g transform="rotate(-16 31 42)">
+    <rect x="8" y="10" width="48" height="64" rx="8" fill="#ad3542"/>
+    <rect x="8" y="7" width="48" height="64" rx="8" fill="#e9544a"/>
+    <rect x="12" y="11" width="40" height="56" rx="5" stroke="#ffafa2" stroke-width="2" fill="none"/>
+    <path d="M32 23v32M19 31l26 16M19 47l26-16M27 26l5 4 5-4M27 52l5-4 5 4" fill="none" stroke="#fff5db" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="rotate(13 64 41)">
+    <rect x="39" y="10" width="50" height="65" rx="8" fill="#0b5553"/>
+    <rect x="39" y="7" width="50" height="65" rx="8" fill="#088075"/>
+    <rect x="43" y="11" width="42" height="57" rx="5" stroke="#6dccaf" stroke-width="2" fill="none"/>
+    <path d="M61 52h6v9h-6z" fill="#ffc362"/>
+    <path d="m64 22 10 14h-4l7 10h-5l8 10H48l8-10h-5l7-10h-4Z" fill="#fff7db"/>
+    <path d="m64 14 2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1Z" fill="#ffbd30"/>
+    <g fill="#f65b43"><circle cx="63" cy="35" r="2.5"/><circle cx="68" cy="42" r="2.5"/><circle cx="59" cy="49" r="2.5"/></g>
+  </g>
+</svg>
