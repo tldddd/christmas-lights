@@ -117,12 +117,12 @@ the same decoration drop out twice?
 
 The Pi uses its own local clock. Run `date` on the Pi to check the time.
 
-- **15:30** starts One By One. All eight lights join in.
+- **15:30** turns all eight lights on steadily, with no flashing.
 - **22:30** stops any pattern or game and turns all eight lights off.
 
 The web page works all day. Manual changes last until the next scheduled
 switch or a service restart. For example, tapping All Off at 19:00 ends
-the show early. Restarting at 19:00 starts it again. Restarting at 23:00
+the show early. Restarting at 19:00 turns all eight lights on steadily. Restarting at 23:00
 leaves all eight lights off.
 
 The clock runs inside the existing service, even with no phones connected.
@@ -212,10 +212,8 @@ at boot without a desktop login. After the next reboot check
 Open `http://raspberrypi.local:5000/` using the Pi's actual
 hostname or IP. Playback works offline. Loading the page needs internet.
 
-To choose another evening pattern, put the exact CSV name without its
-extension in `~/christmas-lights/startup.txt`. The Pi reads it when the
-show starts. An empty file gives steady lights during the scheduled hours.
-Manual relay control interrupts playback.
+The schedule ignores any old `startup.txt` or `STARTUP_SEQUENCE` setting.
+You can still start One By One or any other pattern from the web page.
 
 ## Update from a phone
 

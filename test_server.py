@@ -206,11 +206,8 @@ class LightTests(unittest.TestCase):
         for light in status["lights"]:
             self.assertFalse(light["state"])
 
-    def test_startup_then_game_then_all_off(self):
-        # Ignore any startup.txt on the computer running this test.
-        with patch("app.Path.exists", return_value=False):
-            with patch.dict(os.environ, STARTUP_SEQUENCE="One By One"):
-                self.assertEqual(app.start_configured_sequence().name, "One By One")
+    def test_manual_sequence_then_game_then_all_off(self):
+        app.start_seq("One By One")
         first_player = app.player
 
         self.assertEqual(self.phone.post("/static/inorout").status_code, 200)
@@ -396,12 +393,6 @@ class ScheduleTests(unittest.TestCase):
         # Give each test its own clock and pretend lights.
         self.controller = App()
         self.addCleanup(self.controller.all_off)
-        no_file = patch("app.Path.exists", return_value=False)
-        no_file.start()
-        self.addCleanup(no_file.stop)
-        service = patch.dict(os.environ, STARTUP_SEQUENCE="One By One")
-        service.start()
-        self.addCleanup(service.stop)
 
     def at(self, hour, minute, day=1):
         # Move the pretend clock forward without waiting until Christmas.
@@ -412,15 +403,17 @@ class ScheduleTests(unittest.TestCase):
         for light in self.controller.get_lights():
             self.assertFalse(light["state"])
 
+    def assert_steady(self):
+        self.assertIsNone(self.controller.player)
+        self.assertEqual([light.state for light in self.controller.lights], [True] * 8)
+
     def test_full_day_and_next_afternoon(self):
         self.at(15, 29)
         self.assert_all_off()
         self.at(15, 30)
-        self.assertEqual(self.controller.get_status()["playing"], "One By One")
-        # A minute later the same player should still be running.
-        first = self.controller.player
+        self.assert_steady()
         self.at(15, 31)
-        self.assertIs(self.controller.player, first)
+        self.assert_steady()
 
         # The clock should let a game keep playing until closing time.
         self.controller.game_inorout()
@@ -433,11 +426,11 @@ class ScheduleTests(unittest.TestCase):
         self.at(0, 0, day=2)
         self.assert_all_off()
         self.at(15, 30, day=2)
-        self.assertEqual(self.controller.get_status()["playing"], "One By One")
+        self.assert_steady()
 
     def test_restart_during_show_and_manual_override(self):
         self.at(19, 15)
-        self.assertEqual(self.controller.get_status()["playing"], "One By One")
+        self.assert_steady()
         self.controller.all_off()
         self.at(19, 16)
         self.assert_all_off()
@@ -455,12 +448,13 @@ class ScheduleTests(unittest.TestCase):
                 for call in output.call_args_list:
                     self.assertEqual(call.args[1], RPifake.GPIO.LOW)
 
-    def test_empty_startup_file_gives_steady_lights(self):
-        with patch("app.Path.exists", return_value=True):
-            with patch("app.Path.read_text", return_value=""):
+    def test_old_service_setting_cannot_start_a_pattern(self):
+        # Older installed services still ask for One By One at startup.
+        with patch.dict(os.environ, STARTUP_SEQUENCE="One By One"):
+            with patch.object(RPifake.GPIO, "output") as output:
                 self.at(15, 30)
-        self.assertIsNone(self.controller.player)
-        for light in self.controller.get_lights():
-            self.assertTrue(light["state"])
-        self.at(22, 30)
-        self.assert_all_off()
+                self.at(15, 31)
+        self.assert_steady()
+        self.assertEqual(output.call_count, 8)
+        for light in self.controller.lights:
+            output.assert_any_call(light.pin, RPifake.GPIO.HIGH)

@@ -1,6 +1,4 @@
-import os
 from datetime import datetime, time
-from pathlib import Path
 from threading import Event, Lock, Thread
 from time import sleep
 
@@ -72,30 +70,14 @@ class App:
             return
 
         if evening:
-            self.start_configured_sequence()
+            self.all_on()
         else:
             self.all_off()
         self.evening = evening
 
-    def start_configured_sequence(self):
-        # A name in startup.txt wins over the name in the Pi's service.
-        config = Path(__file__).with_name("startup.txt")
-        name = os.environ.get("STARTUP_SEQUENCE", "One By One")
-        try:
-            if config.exists():
-                name = config.read_text(encoding="utf-8").strip()
-        except (OSError, UnicodeError) as error:
-            # Keep the clock running so we can still switch off tonight.
-            print(f"Could not read startup.txt. Using {name!r}. {error}")
-
-        # Use exactly the same pattern as the Start button on the phone.
-        if name:
-            pattern = self.start_seq(name)
-            if pattern is None:
-                print(f"Startup sequence {name!r} missing or empty. Manual control available.")
-            return pattern
-
-        # An empty startup.txt requests steady lights without a pattern.
+    def all_on(self):
+        # Stop any game or pattern first, then turn every light on once.
+        # The relays stay on without a repeating sequence or a timer.
         with self.command_lock:
             self.stop_current_seq()
             with self.lights_lock:
