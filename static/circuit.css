@@ -1,0 +1,154 @@
+.sky { padding: 55px 0 32px; overflow: hidden; }
+.sky::before, .sky::after { width: min(32%, 310px); }
+.sky h1 { font-size: clamp(34px, 6vw, 52px); }
+main { display: block; padding: 6px 22px 32px; max-width: 1090px; }
+nav, .summary, .legend { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+nav { min-height: 54px; padding: 0 6px; }
+nav a { color: var(--green); padding: 12px 0; font-weight: 900; text-decoration: none; }
+#connection { font-size: 15px; color: #73542a; }
+#connection::before {
+  content: ''; display: inline-block; width: 10px; height: 10px;
+  background: currentColor; margin-right: 8px; border-radius: 50%;
+}
+#connection.online { color: var(--green); }
+.online::before { box-shadow: 0 0 0 4px #d7efdc; }
+.panel { padding: 22px 26px; }
+.summary h2 { font-size: clamp(21px, 3vw, 30px); line-height: 1.1; }
+#count { color: var(--green); background: var(--mint); padding: 6px 12px; border-radius: 20px; font-size: 15px; flex: none; }
+#notice { color: #586d66; font-size: 15px; margin: 8px 0 18px; }
+.columns, .channel {
+  display: grid;
+  grid-template-columns: 18% 12% 13% 6% 15% 7% 29%;
+  align-items: center;
+}
+.columns { color: #546963; font-size: 13px; font-weight: 950; letter-spacing: .1em; text-transform: uppercase; text-align: center; margin-bottom: 9px; }
+.columns span:nth-child(2) { grid-column: 3; }
+.columns span:nth-child(3) { grid-column: 5; }
+.columns span:last-child { grid-column: 7; }
+#diagram {
+  position: relative;
+  background: radial-gradient(#e0e9e4 .9px, transparent 1px) 0 0 / 13px 13px;
+  --line: #809890;
+  --pitch: clamp(66px, 8vh, 84px);
+}
+[data-state="high"] { --line: #ed9c10; }
+[data-state="unknown"] { --line: #9b8ba7; }
+
+/* Raspberry Pi board with a pair of numbered pin columns. */
+.pi {
+  width: 18%; position: absolute; inset: 0 auto 0 0;
+  border-radius: 16px; background: #126145; box-shadow: inset 0 0 0 3px #095338, 0 3px #073e2a;
+  display: flex; padding: 9px; gap: 6px;
+}
+.components {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-around; color: #d3edcd; letter-spacing: .12em;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, #2c7556 6px 8px);
+}
+.components b { writing-mode: vertical-rl; transform: rotate(180deg); background: #126145; padding: 14px 5px; }
+.components i { width: 72%; height: 52px; border-radius: 5px; background: #243334; border: 4px solid #374748; box-shadow: 0 0 0 3px #a8b7a2; }
+.components i:last-child { background: repeating-linear-gradient(#cbd7d1 0 22px, #7c918a 22px 25px); border: 2px solid #8d9e99; box-shadow: none; }
+#pins {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(20, 1fr);
+  width: 62px; background: #112d29; border-radius: 9px;
+  align-items: center; justify-items: center;
+}
+#pins span {
+  z-index: 1; font-size: 12px; line-height: 20px; width: 21px;
+  border-radius: 50%; color: #b6ccc4; text-align: center; font-variant-numeric: tabular-nums;
+}
+#pins .used { cursor: pointer; color: #122c24; background: #d3e0da; font-weight: 1000; }
+#pins [data-state="high"] { background: #ffda69; box-shadow: 0 0 7px #ffce59aa; }
+#pins [data-state="unknown"] { background: #e3dbea; }
+#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#wires path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linejoin: round; }
+#wires [data-state="unknown"] { stroke-dasharray: 4 3; }
+
+/* The label, module, contacts and light share one big touch target. */
+.channel { width: 100%; height: var(--pitch); text-align: center; color: var(--evergreen); }
+.channel:active { transform: none; }
+.channel:focus-visible { outline-offset: -2px; }
+.signal { grid-column: 3; border: 2px solid var(--line); background: #fffefa; border-radius: 12px; padding: 6px 0; }
+.channel small { display: block; font-size: 13px; font-weight: 800; color: #546963; }
+.channel b { font-weight: 900; }
+.wire { height: 3px; background: var(--line); }
+[data-state="unknown"] .wire { background: repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 7px); }
+.relay {
+  display: flex; align-items: center; background: #ebf3f9; border-radius: 9px;
+  border: 2px solid #b7cfdd; height: 70%; box-shadow: 0 2px #b7cfdd;
+}
+.module {
+  width: 53%; height: 100%; display: flex; align-items: center; justify-content: center;
+  gap: 7px; background: #235780; border-radius: 7px 3px 3px 7px; color: white;
+}
+.module i { width: 10px; height: 10px; background: #12354e; border: 1px solid #6285a0; border-radius: 50%; }
+.relay svg { width: 47%; stroke: #315066; stroke-width: 3; fill: #fff; stroke-linecap: round; }
+.lever { transform-origin: 10px 23px; transform: rotate(-32deg); }
+[data-state="high"] .lever { transform: none; }
+[data-state="high"] .module i { background: #ffe373; box-shadow: 0 0 8px #ffcb53; border-color: #ffef9c; }
+[data-state="unknown"] .lever { visibility: hidden; }
+[data-state="unknown"] .module i { background: #ccbadc; }
+.decoration-box {
+  display: flex; align-items: center; text-align: left; gap: 10px; padding: 0 10px;
+  height: 85%; background: #f4f6f3; border: 1px solid #d9e1db; border-radius: 14px;
+  line-height: 1.12;
+}
+.decoration-box img { width: 44px; height: 84%; object-fit: contain; flex: none; opacity: .55; filter: grayscale(.85); }
+.decoration-box small { margin-top: 3px; }
+[data-state="high"] .decoration-box, [data-state="high"] .signal { background: #fff4cc; border-color: #f2b633; }
+[data-state="high"] img { opacity: 1; filter: none; }
+[data-state="high"] .decoration-box small { color: #825000; }
+[data-state="unknown"] .decoration-box { background: #f2eff6; }
+.tracing .channel[aria-pressed="false"], .tracing #wires path:not(.chosen) { opacity: .4; }
+#pins .chosen { outline: 2px solid white; outline-offset: 1px; }
+#wires .chosen { stroke-width: 5; }
+[aria-pressed="true"] .decoration-box { outline: 2px solid var(--green); }
+.legend { justify-content: center; gap: 24px; margin: 20px 0 14px; font-size: 14px; }
+.legend span::before { content: ''; display: inline-block; width: 20px; vertical-align: middle; margin-right: 6px; border-top: 3px solid #809890; }
+.legend span:first-child::before { border-color: #ed9c10; }
+.legend span:last-child::before { border-top: 3px dashed #9b8ba7; }
+#trace { padding: 12px; text-align: center; background: var(--mint); border-radius: 14px; font-size: 15px; }
+details { margin-top: 16px; font-size: 16px; }
+summary { cursor: pointer; font-weight: 900; color: var(--green); }
+details p { line-height: 1.5; }
+@media (max-width: 820px) {
+  .pi { width: 13%; padding: 5px; border-radius: 10px; }
+  .components { display: none; }
+  #pins { width: 100%; }
+  .columns, .channel { grid-template-columns: 13% 14% 14% 5% 17% 6% 31%; }
+  .module { flex-direction: column; gap: 2px; }
+  .module i { width: 7px; height: 7px; }
+  .decoration-box img { width: 34px; }
+  .decoration-box { padding: 0 5px; gap: 5px; }
+  .channel { font-size: 15px; }
+}
+@media (max-width: 620px) {
+  main { padding: 0 6px 20px; }
+  .sky { padding: 40px 0 20px; }
+  .garland { background-size: 235px auto; }
+  .panel { padding: 14px 8px; border-radius: 18px; }
+  details.panel { padding-inline: 14px; }
+  .summary h2 { font-size: 19px; }
+  #notice { font-size: 13px; margin: 7px 0 12px; }
+  #count { font-size: 12px; padding: 5px 8px; }
+  nav, #connection { font-size: 14px; min-height: 0; }
+  .columns { font-size: 11px; letter-spacing: .045em; }
+  .columns, .channel { grid-template-columns: 14% 12% 16% 4% 18% 5% 31%; }
+  .pi { width: 14%; padding: 3px; }
+  #pins span { width: 16px; line-height: 16px; font-size: 10px; }
+  #diagram { --pitch: 62px; }
+  .channel { font-size: 13px; }
+  .channel small { font-size: 11px; }
+  .signal { border-radius: 8px; border-width: 1px; }
+  .decoration-box { border-radius: 9px; padding: 0 3px; gap: 3px; }
+  .decoration-box img { width: 27px; }
+  .relay { border-radius: 7px; }
+  .module { border-radius: 5px 2px 2px 5px; }
+  .legend { font-size: 13px; gap: 14px; }
+  #trace { font-size: 14px; }
+}
+@media (max-width: 365px) {
+  .decoration-box img { width: 21px; }
+  .channel { font-size: 12px; }
+  .channel small { font-size: 10px; }
+}

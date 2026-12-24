@@ -389,3 +389,17 @@ li + li { border-top: 1px solid var(--line); }
   .song h2 { font-size: 22px; }
   .song-actions button { font-size: 14px; }
 }
+
+.circuit-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 850;
+  text-decoration: none;
+}
+.circuit-link span { margin-left: auto; font-size: 23px; }
+.circuit-link:hover { text-decoration: underline; }

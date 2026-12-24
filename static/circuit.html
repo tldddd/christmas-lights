@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073d34">
+  <title>Live circuit · Christmas Lights</title>
+  <link rel="stylesheet" href="/static/christmas.css">
+  <link rel="stylesheet" href="/static/circuit.css">
+  <script defer src="/static/player.js"></script>
+  <script defer src="/static/circuit.js"></script>
+</head>
+<body>
+  <header class="sky">
+    <div class="garland"></div>
+    <h1>Live circuit</h1>
+  </header>
+  <main>
+    <nav>
+      <a href="/">← Lights</a>
+      <span id="connection" role="status">Connecting…</span>
+    </nav>
+    <section class="panel" aria-label="Raspberry Pi relay circuit">
+      <div class="summary">
+        <h2 id="mode">Raspberry Pi</h2>
+        <strong id="count">Waiting for signals</strong>
+      </div>
+      <p id="notice">Showing the last commands sent by the Pi. The Pi can’t confirm if a light is glowing.</p>
+      <div class="columns" aria-hidden="true">
+        <span>Pi</span><span>GPIO</span><span>Relays</span><span>Lights</span>
+      </div>
+      <div id="diagram" hidden>
+        <!-- The two columns of the header are in physical pin order. -->
+        <div class="pi" aria-hidden="true">
+          <div class="components">
+            <i></i><b>Raspberry Pi</b><i></i>
+          </div>
+          <div id="pins"></div>
+        </div>
+        <svg id="wires" aria-hidden="true"></svg>
+        <div id="channels"></div>
+      </div>
+      <div class="legend">
+        <span>High</span><span>Low</span><span>Unknown</span>
+      </div>
+      <div id="trace" role="status">Tap a pin or light to trace its wire. This page won’t switch the lights.</div>
+    </section>
+    <details class="panel">
+      <summary>How to read the circuit</summary>
+      <p><b>Raspberry Pi</b> · The diagram uses a standard 40-pin header, with pin 1 at the top left. The code counts physical pins. GPIO is the chip’s name for the same connection.</p>
+      <p><b>Control wires</b> · HIGH means the Pi requests on (nominally 3.3 V). LOW means it requests off (0 V). Wire colours show the command, not the colour of the real cable.</p>
+      <p><b>Relay board</b> · Each signal controls one switch. The gap between the blue module and its switch symbol represents separate control and load circuits. The Pi doesn’t power the decorations through its GPIO pins.</p>
+      <p><b>Power and wiring</b> · The software doesn’t identify the board supply, ground connections, contact terminals or light power supplies. These are omitted. This is a signal map, not an installation guide or a way to check for safe voltage.</p>
+    </details>
+  </main>
+
+  <template id="channel">
+    <button class="channel" type="button" aria-pressed="false">
+      <span class="signal"><b></b><small></small></span>
+      <span class="wire"></span>
+      <span class="relay">
+        <span class="module"><i></i><b></b></span>
+        <svg viewBox="0 0 48 36" aria-hidden="true">
+          <path d="M0 23H10M38 23H48"/>
+          <path class="lever" d="M10 23H38"/>
+          <circle cx="10" cy="23" r="3"/><circle cx="38" cy="23" r="3"/>
+        </svg>
+      </span>
+      <span class="wire load"></span>
+      <span class="decoration-box"><img alt=""><span><b></b><small></small></span></span>
+    </button>
+  </template>
+</body>
+</html>
